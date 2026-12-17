@@ -36,7 +36,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_ICON1               ICON                    "..\\art\\icon256.ico"
+IDI_ICON1               ICON                    "..\\art\\abudjagram.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -60,11 +60,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "Telegram FZ-LLC"
-            VALUE "FileDescription", "MawGram"
+            VALUE "CompanyName", "Abudjagram contributors"
+            VALUE "FileDescription", "Abudjagram"
             VALUE "FileVersion", "7.4.4.1"
             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
-            VALUE "ProductName", "MawGram"
+            VALUE "ProductName", "Abudjagram"
             VALUE "ProductVersion", "7.4.4.1"
         END
     END
