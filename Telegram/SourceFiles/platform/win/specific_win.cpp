@@ -197,7 +197,11 @@ bool ManageAppLink(
 	}
 	const auto lnk = QString::fromWCharArray(startupFolder)
 		+ '\\'
+#ifdef OS_WIN_STORE
 		+ u"MawGram"_q
+#else
+		+ u"Abudjagram"_q
+#endif
 		+ u".lnk"_q;
 	if (!create) {
 		QFile::remove(lnk);
@@ -250,7 +254,7 @@ QString psAppDataPath() {
 #ifdef OS_WIN_STORE
 		return appData.absolutePath() + u"/Telegram Desktop UWP/"_q;
 #else // OS_WIN_STORE
-		return appData.absolutePath() + '/' + AppName.utf16() + '/';
+		return appData.absolutePath() + u"/AbudjagramDesktop/"_q;
 #endif // OS_WIN_STORE
 	}
 	return QString();
@@ -288,7 +292,7 @@ int psCleanup() {
 	return 0;
 }
 
-void psDoFixPrevious() {
+[[maybe_unused]] void psDoFixPrevious() {
 	try {
 		static const int bufSize = 4096;
 		DWORD checkType = 0;
@@ -343,6 +347,10 @@ void psDoFixPrevious() {
 }
 
 int psFixPrevious() {
+#ifndef OS_WIN_STORE
+	// Never repair or delete a different client's installation.
+	return 0;
+#else
 	__try
 	{
 		psDoFixPrevious();
@@ -352,6 +360,7 @@ int psFixPrevious() {
 		return 0;
 	}
 	return 0;
+#endif
 }
 
 namespace Platform {
@@ -395,7 +404,11 @@ void SetApplicationIcon(const QIcon &icon) {
 }
 
 QString SingleInstanceLocalServerName(const QString &hash) {
+#ifdef OS_WIN_STORE
 	return u"Global\\"_q + hash + '-' + cGUIDStr();
+#else
+	return u"Global\\AbudjagramDesktop-"_q + hash;
+#endif
 }
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 5, 0)

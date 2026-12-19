@@ -27,8 +27,14 @@ const PROPERTYKEY pkey_AppUserModel_ToastActivator = { { 0x9F4C2855, 0x9F79, 0x4
 
 #ifdef OS_WIN_STORE
 const WCHAR AppUserModelIdBase[] = L"MawGram.MawGram.Store";
+const auto kShortcutName = u"MawGram.lnk"_q;
+const auto kAlphaShortcutName = u"MawGramAlpha.lnk"_q;
+const auto kInstalledShortcut = u"MawGram/MawGram.lnk"_q;
 #else // OS_WIN_STORE
-const WCHAR AppUserModelIdBase[] = L"MawGram.MawGram";
+const WCHAR AppUserModelIdBase[] = L"Abudjagram.AbudjagramDesktop";
+const auto kShortcutName = u"Abudjagram.lnk"_q;
+const auto kAlphaShortcutName = u"AbudjagramAlpha.lnk"_q;
+const auto kInstalledShortcut = u"Abudjagram/Abudjagram.lnk"_q;
 #endif // OS_WIN_STORE
 
 [[nodiscard]] QString PinnedIconsPath() {
@@ -213,7 +219,7 @@ void CleanupShortcut() {
 		return;
 	}
 
-	QString path = systemShortcutPath() + u"MawGram.lnk"_q;
+	QString path = systemShortcutPath() + kShortcutName;
 	std::wstring p = QDir::toNativeSeparators(path).toStdWString();
 
 	DWORD attributes = GetFileAttributes(p.c_str());
@@ -345,8 +351,7 @@ bool checkInstalled(QString path = {}) {
 		}
 	}
 
-	const auto installed = u"MawGram/MawGram.lnk"_q;
-	return validateShortcutAt(path + installed);
+	return validateShortcutAt(path + kInstalledShortcut);
 }
 
 bool ValidateShortcut() {
@@ -356,7 +361,7 @@ bool ValidateShortcut() {
 	}
 
 	if (cAlphaVersion()) {
-		path += u"MawGramAlpha.lnk"_q;
+		path += kAlphaShortcutName;
 		if (validateShortcutAt(path)) {
 			return true;
 		}
@@ -365,7 +370,7 @@ bool ValidateShortcut() {
 			return true;
 		}
 
-		path += u"MawGram.lnk"_q;
+		path += kShortcutName;
 		if (validateShortcutAt(path)) {
 			return true;
 		}

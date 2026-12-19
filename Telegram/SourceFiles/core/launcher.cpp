@@ -242,7 +242,7 @@ bool MoveLegacyAlphaFolder(const QString &folder, const QString &file) {
 	return true;
 }
 
-bool MoveLegacyAlphaFolder() {
+[[maybe_unused]] bool MoveLegacyAlphaFolder() {
 	if (!MoveLegacyAlphaFolder(u"TelegramAlpha_data"_q, u"alpha"_q)
 		|| !MoveLegacyAlphaFolder(u"TelegramBeta_data"_q, u"beta"_q)) {
 		return false;
@@ -251,11 +251,16 @@ bool MoveLegacyAlphaFolder() {
 }
 
 bool CheckPortableVersionFolder() {
+#if defined Q_OS_WIN && !defined Q_OS_WINRT && !defined OS_WIN_STORE
+	// Never inspect or move another client's legacy profile.
+	const auto portable = cExeDir() + u"AbudjagramForcePortable"_q;
+#else
 	if (!MoveLegacyAlphaFolder()) {
 		return false;
 	}
 
 	const auto portable = cExeDir() + u"TelegramForcePortable"_q;
+#endif
 	QFile key(portable + u"/tdata/alpha"_q);
 	if (cAlphaVersion()) {
 		Assert(*AlphaPrivateKey != 0);
@@ -344,7 +349,11 @@ void Launcher::init() {
 	prepareSettings();
 	initQtMessageLogging();
 
+#if defined Q_OS_WIN && !defined Q_OS_WINRT && !defined OS_WIN_STORE
+	QApplication::setApplicationName(u"AbudjagramDesktop"_q);
+#else
 	QApplication::setApplicationName(u"TelegramDesktop"_q);
+#endif
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 	// fallback session management is useless for tdesktop since it doesn't have

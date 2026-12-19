@@ -151,7 +151,12 @@ int Sandbox::start() {
 		QByteArray h;
 		h.resize(32);
 		hashMd5Hex(d.constData(), d.size(), h.data());
+#if defined Q_OS_WIN && !defined Q_OS_WINRT && !defined OS_WIN_STORE
+		_lockFile = std::make_unique<QLockFile>(QDir::tempPath()
+			+ u"/AbudjagramDesktop-"_q + QString::fromLatin1(h));
+#else
 		_lockFile = std::make_unique<QLockFile>(QDir::tempPath() + '/' + h + '-' + cGUIDStr());
+#endif
 		_lockFile->setStaleLockTime(0);
 		if (!_lockFile->tryLock()
 			&& Launcher::Instance().customWorkingDir()) {
