@@ -274,7 +274,7 @@ void SupporterIssueButton::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	p.setRenderHint(QPainter::Antialiasing, true);
 	const auto r = QRectF(rect()).adjusted(1., 1., -1., -1.);
-	auto gradient = QLinearGradient(r.topLeft(), r.right());
+	auto gradient = QLinearGradient(r.topLeft(), r.topRight());
 	gradient.setColorAt(0., QColor(245, 188, 64));
 	gradient.setColorAt(0.5, QColor(255, 224, 139));
 	gradient.setColorAt(1., QColor(215, 137, 44));
@@ -295,7 +295,7 @@ void ShowIssueSupporterGiftDialog(QWidget *parent, uint64 issuerId) {
 	auto dialog = QDialog(parent);
 	dialog.setWindowTitle(u"Подарок поддержки MawGram"_q);
 	dialog.setMinimumWidth(420);
-	auto layout = QVBoxLayout(&dialog);
+	auto layout = new QVBoxLayout(&dialog);
 	layout->setSpacing(10);
 	layout->addWidget(new QLabel(u"Telegram ID получателя:"_q, &dialog));
 	auto recipient = new QLineEdit(&dialog);

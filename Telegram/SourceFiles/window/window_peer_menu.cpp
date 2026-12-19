@@ -2071,7 +2071,7 @@ void Filler::fillProfileActions() {
 			const auto targetId = _peer->id.value;
 			const auto controller = _controller;
 			_addAction(u"Забанить в MawGram"_q, [=] {
-				ShowSupporterModerationDialog(
+				Info::PeerGifts::ShowSupporterModerationDialog(
 					controller->widget().get(),
 					issuerId,
 					targetId);
