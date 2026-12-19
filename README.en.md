@@ -22,9 +22,9 @@
 
 </div>
 
-**0.1 Beta** is in development. A verified public ZIP will be available in [Releases](https://github.com/omigros/Abudjagram-Desktop/releases).
+**0.1 Beta** is available in the [Releases](https://github.com/omigros/Abudjagram-Desktop/releases/tag/v0.1-beta) section of this private repository. This preliminary build is intended for personal offline testing.
 
-When a release is available, extract the Windows x64 archive to a separate folder and run Abudjagram.exe. Keep the bundled DLLs next to the executable.
+Download the Windows x64 archive and extract it to a separate folder. Keep the bundled DLLs next to the executable.
 
 <a id="build"></a>
 
@@ -55,4 +55,4 @@ Download new versions manually from Releases.
 
 ## License and credits
 
-An unofficial open-source Telegram client. See [LICENSE](LICENSE), [LEGAL](LEGAL) and the [source and asset provenance documentation](abudjagram/README.md) for copyright and distribution terms.
+Project maintainer — **omigros**. An unofficial Telegram client. See [LICENSE](LICENSE), [LEGAL](LEGAL) and the [source and asset provenance documentation](abudjagram/README.md) for copyright and distribution terms.
