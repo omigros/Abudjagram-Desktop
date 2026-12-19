@@ -2838,6 +2838,16 @@ if (WIN32)
 
     target_link_options(Telegram PRIVATE /PDBPAGESIZE:8192)
 
+    # Resolve the desktop client's CPython import beside the EXE or in System32.
+    # Keep the shared System32-only policy for all other targets.
+    if (NOT build_winstore)
+        get_target_property(shared_link_options common_options INTERFACE_LINK_OPTIONS)
+        list(TRANSFORM shared_link_options REPLACE
+            "^/DEPENDENTLOADFLAG:0x800$"
+            "/DEPENDENTLOADFLAG:$<IF:$<STREQUAL:$<TARGET_PROPERTY:NAME>,Telegram>,0xA00,0x800>")
+        set_property(TARGET common_options PROPERTY INTERFACE_LINK_OPTIONS "${shared_link_options}")
+    endif()
+
     if (DESKTOP_APP_WIN7_BASELINE)
         # The loader reads the subsystem version as the minimal Windows.
         target_link_options(Telegram PRIVATE /SUBSYSTEM:WINDOWS,6.01)

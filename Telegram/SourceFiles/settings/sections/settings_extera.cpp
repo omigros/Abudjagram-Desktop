@@ -744,7 +744,7 @@ void PaintFolderTabsPreview(QPainter &p, QRect frame) {
 }
 
 void PaintStickerPreview(QPainter &p, QRect frame, int value) {
-	static const auto image = QImage(u":/gui/art/mawgram.png"_q);
+	static const auto image = QImage(u":/gui/art/abudjagram.png"_q);
 	const auto skip = st::exteraPreviewSkip;
 	const auto side = HistoryView::Sticker::Size().width();
 	const auto bubble = QRectF(
@@ -3620,7 +3620,7 @@ void PartOther0(SectionBuilder &builder) {
 			.keywords = { u"onboarding"_q, u"wizard"_q, u"komaru"_q, u"мастер"_q, u"настройка"_q, u"комару"_q },
 		});
 	});
-	AddAbout(builder, rpl::single(u"Откроет 3D-карусель первичной настройки MawGram: стиль, 25 HD-обоев, акцент, масштаб, аватарки, иконку, анимации и панели."_q));
+	AddAbout(builder, rpl::single(u"Откроет 3D-карусель первичной настройки Abudjagram: стиль, 25 HD-обоев, акцент, масштаб, аватарки, иконку, анимации и панели."_q));
 
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_exd_badge_title());
@@ -4831,8 +4831,8 @@ void BuildAiChat(SectionBuilder &builder) {
 					u"Kimi (Moonshot AI)"_q,
 					u"OpenRouter Free (DeepSeek V3)"_q,
 					isRu
-						? u"OpenCode CLI (Агент MawGram)"_q
-						: u"OpenCode CLI (MawGram Agent)"_q,
+						? u"OpenCode CLI (Агент Abudjagram)"_q
+						: u"OpenCode CLI (Abudjagram Agent)"_q,
 				};
 			};
 			const auto optionText = [=](int index) {

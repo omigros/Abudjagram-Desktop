@@ -215,7 +215,7 @@ void SupporterGiftCard::paintEvent(QPaintEvent *e) {
 	p.setFont(font);
 	p.setPen(QColor(255, 255, 255, 188));
 	p.drawText(QRectF(textLeft, r.top() + 15., std::max(10., textRight - textLeft), 15.),
-		Qt::AlignLeft | Qt::AlignVCenter, u"MAWGRAM SUPPORTER GIFT"_q);
+		Qt::AlignLeft | Qt::AlignVCenter, u"ABUDJAGRAM SUPPORTER GIFT"_q);
 
 	font = p.font();
 	font.setPixelSize(21);
@@ -224,7 +224,7 @@ void SupporterGiftCard::paintEvent(QPaintEvent *e) {
 	p.setFont(font);
 	p.setPen(Qt::white);
 	const auto title = QFontMetricsF(font).elidedText(
-		u"MawGram Supporter Gift"_q, Qt::ElideRight, std::max(10., textRight - textLeft));
+		u"Abudjagram Supporter Gift"_q, Qt::ElideRight, std::max(10., textRight - textLeft));
 	p.drawText(QRectF(textLeft, r.top() + 35., std::max(10., textRight - textLeft), 30.),
 		Qt::AlignLeft | Qt::AlignVCenter, title);
 
@@ -293,7 +293,7 @@ void SupporterIssueButton::paintEvent(QPaintEvent *e) {
 
 void ShowIssueSupporterGiftDialog(QWidget *parent, uint64 issuerId) {
 	auto dialog = QDialog(parent);
-	dialog.setWindowTitle(u"Подарок поддержки MawGram"_q);
+	dialog.setWindowTitle(u"Подарок поддержки Abudjagram"_q);
 	dialog.setMinimumWidth(420);
 	auto layout = new QVBoxLayout(&dialog);
 	layout->setSpacing(10);
@@ -364,7 +364,7 @@ void ShowSupporterModerationDialog(
 	uint64 issuerId,
 	uint64 targetUserId) {
 	auto dialog = QDialog(parent);
-	dialog.setWindowTitle(u"Модерация MawGram"_q);
+	dialog.setWindowTitle(u"Модерация Abudjagram"_q);
 	dialog.setMinimumWidth(420);
 	auto layout = new QVBoxLayout(&dialog);
 	layout->setSpacing(10);
@@ -374,8 +374,8 @@ void ShowSupporterModerationDialog(
 	layout->addWidget(target);
 	layout->addWidget(new QLabel(u"Действие:"_q, &dialog));
 	auto action = new QComboBox(&dialog);
-	action->addItem(u"Забанить в клиенте MawGram"_q, true);
-	action->addItem(u"Разбанить в клиенте MawGram"_q, false);
+	action->addItem(u"Забанить в клиенте Abudjagram"_q, true);
+	action->addItem(u"Разбанить в клиенте Abudjagram"_q, false);
 	layout->addWidget(action);
 	layout->addWidget(new QLabel(u"Причина (необязательно):"_q, &dialog));
 	auto reason = new QLineEdit(&dialog);
@@ -383,7 +383,7 @@ void ShowSupporterModerationDialog(
 	reason->setPlaceholderText(u"Например: нарушение правил"_q);
 	layout->addWidget(reason);
 	layout->addWidget(new QLabel(
-		u"Это бан только в клиенте MawGram, не блокировка Telegram."_q,
+		u"Это бан только в клиенте Abudjagram, не блокировка Telegram."_q,
 		&dialog));
 	auto buttons = new QDialogButtonBox(
 		QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
@@ -417,7 +417,7 @@ void ShowSupporterModerationDialog(
 				if (success) {
 					QMessageBox::information(
 						guard,
-						u"Модерация MawGram"_q,
+						u"Модерация Abudjagram"_q,
 						result);
 				} else {
 					QMessageBox::warning(

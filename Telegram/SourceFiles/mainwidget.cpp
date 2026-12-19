@@ -492,7 +492,7 @@ MainWidget::MainWidget(
 		splash->raise();
 		const auto st = splash->lifetime().make_state<SplashState>();
 		st->started = 0; // Set on first visible paint so startup init doesn't eat splash time.
-		st->logo = QImage(u":/gui/art/mawgram.png"_q);
+		st->logo = QImage(u":/gui/art/abudjagram.png"_q);
 		if (st->logo.isNull()) {
 			st->logo = QImage(u":/gui/art/logo_256.png"_q);
 		}
@@ -632,7 +632,7 @@ MainWidget::MainWidget(
 			p.drawText(
 				QRectF(-220., titleY, 440., style::ConvertScale(48)),
 				Qt::AlignCenter,
-				u"MawGram"_q);
+				u"Abudjagram"_q);
 
 			const auto barW = qreal(style::ConvertScale(184));
 			const auto barH = qreal(style::ConvertScale(5));

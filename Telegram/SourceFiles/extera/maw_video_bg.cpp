@@ -4231,7 +4231,7 @@ void ShowPerChatManagerBox(not_null<Window::SessionController*> controller) {
 
 void ShowSettingsBox(not_null<Window::SessionController*> controller) {
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setTitle(rpl::single(u"Студия обоев MawGram"_q));
+		box->setTitle(rpl::single(u"Студия обоев Abudjagram"_q));
 		box->setWidth(st::boxWideWidth);
 
 		const auto content = box->verticalLayout();

@@ -185,7 +185,7 @@ void ConsumePendingUpdateMarkers() {
 				Extera::Config::Instance().setString(u"maw_installed_tag"_q, tag);
 				Extera::Config::Instance().saveNow();
 			} else if (!tag.isEmpty()) {
-				Fail(u"Установщик не обновил MawGram до %1. Попробуйте установить обновление ещё раз."_q.arg(tag));
+				Fail(u"Установщик не обновил Abudjagram до %1. Попробуйте установить обновление ещё раз."_q.arg(tag));
 			}
 		}
 		QFile::remove(pendingSetupPath);
@@ -380,7 +380,7 @@ bool LaunchPortableUpdater(
 		"try { Wait-Process -Id $AppPid -Timeout 60 -ErrorAction SilentlyContinue } catch {}\r\n"
 		"if (Get-Process -Id $AppPid -ErrorAction SilentlyContinue) {\r\n"
 		"    Write-Log 'Application process did not exit in time; aborting update.'\r\n"
-		"    Write-FailedMarker 'MawGram did not close in time, files were not touched.'\r\n"
+		"    Write-FailedMarker 'Abudjagram did not close in time, files were not touched.'\r\n"
 		"    exit 1\r\n"
 		"}\r\n"
 		"Start-Sleep -Milliseconds 450\r\n"
@@ -1023,7 +1023,7 @@ QString StageText(Stage stage) {
 	case Stage::Downloading: return u"Загрузка обновления…"_q;
 	case Stage::Verifying: return u"Проверка SHA-256…"_q;
 	case Stage::Preparing: return u"Подготовка к установке…"_q;
-	case Stage::Closing: return u"Закрытие MawGram для установки…"_q;
+	case Stage::Closing: return u"Закрытие Abudjagram для установки…"_q;
 	case Stage::Failed: return u"Ошибка обновления"_q;
 	}
 	return QString();

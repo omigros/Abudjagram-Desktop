@@ -1101,7 +1101,7 @@ ChatHide ForPeer(not_null<PeerData*> peer) {
 }
 
 QString Name() {
-	return u"MawGram"_q;
+	return u"Abudjagram"_q;
 }
 
 const QImage &Avatar() {

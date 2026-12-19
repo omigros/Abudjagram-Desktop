@@ -27,7 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <qpa/qplatformtheme.h>
 #include <private/qguiapplication_p.h>
 #include <private/qhighdpiscaling_p.h>
-#include <QSvgRenderer>
+#include "extera/extera_config.h"
 #include <QBuffer>
 
 namespace Platform {
@@ -59,31 +59,31 @@ bool DarkTasbarValueValid/* = false*/;
 	return (value == 0);
 }
 
+[[nodiscard]] const QImage &TrayLogo() {
+	static const auto result = QImage(u":/gui/art/abudjagram_tray.png"_q)
+		.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+	return result;
+}
+
 [[nodiscard]] QImage MonochromeIconFor(int size, bool darkMode) {
 	Expects(size > 0);
-
-	static const auto Content = [&] {
-		auto f = QFile(u":/gui/icons/tray/monochrome.svg"_q);
-		return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
-	}();
-	static auto Mask = QImage();
-	static auto Size = 0;
-	if (Mask.isNull() || Size != size) {
-		Size = size;
-		Mask = QImage(size, size, QImage::Format_ARGB32_Premultiplied);
-		Mask.fill(Qt::transparent);
-		auto p = QPainter(&Mask);
-		QSvgRenderer(Content).render(&p, QRectF(0, 0, size, size));
+	static auto light = QImage();
+	static auto dark = QImage();
+	auto &image = darkMode ? light : dark;
+	if (image.width() != size) {
+		image = TrayLogo().scaledToWidth(size, Qt::SmoothTransformation)
+			.convertToFormat(QImage::Format_ARGB32);
+		for (auto y = 0; y != image.height(); ++y) {
+			auto row = reinterpret_cast<QRgb*>(image.scanLine(y));
+			for (auto x = 0; x != image.width(); ++x) {
+				const auto gray = qGray(row[x]);
+				const auto value = darkMode ? 255 - gray : gray;
+				row[x] = qRgba(value, value, value, qAlpha(row[x]));
+			}
+		}
+		image = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 	}
-	static auto Colored = QImage();
-	static auto ColoredDark = QImage();
-	auto &use = darkMode ? ColoredDark : Colored;
-	if (use.size() != Mask.size()) {
-		const auto color = darkMode ? 255 : 0;
-		const auto alpha = darkMode ? 255 : 228;
-		use = style::colorizeImage(Mask, { color, color, color, alpha });
-	}
-	return use;
+	return image;
 }
 
 [[nodiscard]] QImage MonochromeWithBadge(
@@ -140,7 +140,8 @@ bool DarkTasbarValueValid/* = false*/;
 		return scaled.emplace(
 			args.size,
 			(smallIcon
-				? Window::LogoNoMargin()
+				&& Extera::String(u"app_icon"_q).isEmpty()
+				? TrayLogo()
 				: Window::Logo()
 			).scaledToWidth(args.size, Qt::SmoothTransformation)
 		).first->second;

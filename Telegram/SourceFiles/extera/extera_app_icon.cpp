@@ -29,7 +29,7 @@ namespace {
 
 [[nodiscard]] QString IconPath() {
 	return QStandardPaths::writableLocation(
-		QStandardPaths::AppDataLocation) + u"/MawGram.ico"_q;
+		QStandardPaths::AppDataLocation) + u"/Abudjagram.ico"_q;
 }
 
 [[nodiscard]] QByteArray IconFile(const QString &id, bool square) {
@@ -276,8 +276,8 @@ void ApplyToShortcuts() {
 			QStandardPaths::DesktopLocation }) {
 		for (const auto &folder : QStandardPaths::standardLocations(
 				location)) {
-			SetShortcutIcon(folder + u"/MawGram.lnk"_q, icon);
-			SetShortcutIcon(folder + u"/MawGram/MawGram.lnk"_q, icon);
+			SetShortcutIcon(folder + u"/Abudjagram.lnk"_q, icon);
+			SetShortcutIcon(folder + u"/Abudjagram/Abudjagram.lnk"_q, icon);
 		}
 	}
 	UpdatePinned(icon);

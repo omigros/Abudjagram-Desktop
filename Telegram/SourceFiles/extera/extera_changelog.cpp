@@ -235,7 +235,7 @@ void Fill(
 			Ui::AddSkip(content);
 		}
 		first = false;
-		auto title = Ui::Text::Bold(u"MawGram "_q + release.version);
+		auto title = Ui::Text::Bold(u"Abudjagram "_q + release.version);
 		if (release.date.isValid()) {
 			title.append(QString::fromUtf8("  \xC2\xB7  ")).append(
 				QLocale().toString(release.date, QLocale::LongFormat));
@@ -265,7 +265,7 @@ void Fill(
 		if (text.empty()) {
 			continue;
 		}
-		auto part = Ui::Text::Bold(u"MawGram "_q + release.version);
+		auto part = Ui::Text::Bold(u"Abudjagram "_q + release.version);
 		part.append(QChar('\n')).append(text);
 		if (!result.empty()
 			&& result.text.size() + part.text.size() + 2 > kLimit) {

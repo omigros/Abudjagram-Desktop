@@ -2070,7 +2070,7 @@ void Filler::fillProfileActions() {
 		if (Extera::SupporterGifts::CanIssue(issuerId)) {
 			const auto targetId = _peer->id.value;
 			const auto controller = _controller;
-			_addAction(u"Забанить в MawGram"_q, [=] {
+			_addAction(u"Забанить в Abudjagram"_q, [=] {
 				Info::PeerGifts::ShowSupporterModerationDialog(
 					controller->widget().get(),
 					issuerId,

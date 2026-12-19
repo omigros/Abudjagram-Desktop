@@ -962,7 +962,7 @@ PyObject *NativeSbxPush(PyObject *self, PyObject *args) {
 	}
 	const auto value = QString::fromUtf8(owner);
 	if (value.isEmpty()) {
-		PyErr_SetString(SandboxPermissionError, "MawGram sandbox: invalid owner");
+		PyErr_SetString(SandboxPermissionError, "Abudjagram sandbox: invalid owner");
 		return nullptr;
 	}
 	const auto token = SandboxToken();
@@ -1023,7 +1023,7 @@ PyObject *NativeSbxThreadEntry(PyObject *self, PyObject *args) {
 
 PyObject *SandboxGuardedCall(const char *event, PyObject *real, PyObject *args) {
 	if (!real) {
-		PyErr_SetString(SandboxPermissionError, "MawGram sandbox: not available");
+		PyErr_SetString(SandboxPermissionError, "Abudjagram sandbox: not available");
 		return nullptr;
 	}
 	if (SandboxDepth == 0) {

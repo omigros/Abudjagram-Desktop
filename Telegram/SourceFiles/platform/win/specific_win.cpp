@@ -198,7 +198,7 @@ bool ManageAppLink(
 	const auto lnk = QString::fromWCharArray(startupFolder)
 		+ '\\'
 #ifdef OS_WIN_STORE
-		+ u"MawGram"_q
+		+ u"Abudjagram"_q
 #else
 		+ u"Abudjagram"_q
 #endif
@@ -333,10 +333,10 @@ int psCleanup() {
 		HRESULT userDesktopRes = SHGetFolderPath(0, CSIDL_DESKTOPDIRECTORY, 0, SHGFP_TYPE_CURRENT, userDesktopFolder);
 		HRESULT commonDesktopRes = SHGetFolderPath(0, CSIDL_COMMON_DESKTOPDIRECTORY, 0, SHGFP_TYPE_CURRENT, commonDesktopFolder);
 		if (SUCCEEDED(userDesktopRes)) {
-			userDesktopLnk = QString::fromWCharArray(userDesktopFolder) + "\\MawGram.lnk";
+			userDesktopLnk = QString::fromWCharArray(userDesktopFolder) + "\\Abudjagram.lnk";
 		}
 		if (SUCCEEDED(commonDesktopRes)) {
-			commonDesktopLnk = QString::fromWCharArray(commonDesktopFolder) + "\\MawGram.lnk";
+			commonDesktopLnk = QString::fromWCharArray(commonDesktopFolder) + "\\Abudjagram.lnk";
 		}
 		QFile userDesktopFile(userDesktopLnk), commonDesktopFile(commonDesktopLnk);
 		if (QFile::exists(userDesktopLnk) && QFile::exists(commonDesktopLnk) && userDesktopLnk != commonDesktopLnk) {

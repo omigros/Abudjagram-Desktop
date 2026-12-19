@@ -118,7 +118,7 @@ bool NotifyBanned(uint64 userId, const QString &notice) {
 			? u"вы были забанены в нашем клиенте"_q
 			: notice;
 		window->show(Box([=](not_null<Ui::GenericBox*> box) {
-			box->setTitle(rpl::single(u"MawGram"_q));
+			box->setTitle(rpl::single(u"Abudjagram"_q));
 			box->addRow(object_ptr<Ui::FlatLabel>(
 				box,
 				rpl::single(text),
