@@ -389,7 +389,9 @@ void start() {
 	QDir().mkpath(cWorkingDir() + u"tdata"_q);
 
 	launcher.workingFolderReady();
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	CrashReports::StartCatching();
+#endif
 
 	if (!LogsData->openMain()) {
 		delete LogsData;

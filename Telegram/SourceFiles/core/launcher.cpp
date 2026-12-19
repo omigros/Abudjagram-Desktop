@@ -141,7 +141,7 @@ void ComputeDebugMode() {
 	}
 }
 
-void ComputeExternalUpdater() {
+[[maybe_unused]] void ComputeExternalUpdater() {
 	auto locations = QStandardPaths::standardLocations(
 		QStandardPaths::AppDataLocation);
 	if (locations.isEmpty()) {
@@ -449,7 +449,9 @@ int Launcher::exec() {
 		launchUpdater(UpdaterLaunch::JustRelaunch);
 	}
 
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	CrashReports::Finish();
+#endif
 	ThirdParty::finish();
 	Platform::finish();
 	Logs::finish();
@@ -474,7 +476,9 @@ void Launcher::workingFolderReady() {
 
 	ComputeDebugMode();
 	SetUpdaterDisabledAtStartup();
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	ComputeExternalUpdater();
+#endif
 	ComputeInstallBetaVersions();
 	ComputeInstallationTag();
 }

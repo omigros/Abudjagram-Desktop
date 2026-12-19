@@ -583,10 +583,12 @@ void Application::run() {
 
 	refreshGlobalProxy(); // Depends on app settings being read.
 
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	if (const auto old = Local::oldSettingsVersion(); old < AppVersion) {
 		autoRegisterUrlScheme();
 		Platform::NewVersionLaunched(old);
 	}
+#endif
 
 	if (cAutoStart() && !Platform::AutostartSupported()) {
 		cSetAutoStart(false);
@@ -748,6 +750,8 @@ void Application::run() {
 
 	_savedWindows->startRestore();
 
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
+	// Do not auto-start inherited services in the standalone Windows fork.
 	Extera::StartBadges();
 	Extera::SupporterGifts::Start();
 	Extera::Plugins::Start();
@@ -756,6 +760,7 @@ void Application::run() {
 	Extera::StartWelcome();
 	Extera::Changelog::Start();
 	Extera::Streamer::Start();
+#endif
 
 	Test::Fire(u"launch_finished"_q);
 	Test::Start();
@@ -2459,6 +2464,7 @@ void Application::startShortcuts() {
 }
 
 void Application::RegisterUrlScheme() {
+#if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	const auto arguments = Launcher::Instance().customWorkingDir()
 		? u"-workdir \"%1\""_q.arg(cWorkingDir())
 		: QString();
@@ -2495,6 +2501,7 @@ void Application::RegisterUrlScheme() {
 		.displayAppName = AppName.utf16(),
 		.displayAppDescription = AppName.utf16(),
 	});
+#endif
 }
 
 bool IsAppLaunched() {

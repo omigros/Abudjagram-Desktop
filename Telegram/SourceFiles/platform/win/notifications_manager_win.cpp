@@ -106,6 +106,10 @@ crl::time LastSettingsQueryMs/* = 0*/;
 }
 
 bool init() {
+#if defined Q_OS_WIN && !defined Q_OS_WINRT && !defined OS_WIN_STORE
+	// Keep the in-app manager; the inherited toast COM identity is shared.
+	return false;
+#else
 	if (!IsWindows8OrGreater() || !base::WinRT::Supported()) {
 		return false;
 	}
@@ -135,6 +139,7 @@ bool init() {
 		return false;
 	}
 	return true;
+#endif
 }
 
 // Throws.

@@ -513,6 +513,10 @@ void Sandbox::singleInstanceChecked() {
 		new NotStartedWindow();
 		return;
 	}
+#if defined Q_OS_WIN && !defined Q_OS_WINRT && !defined OS_WIN_STORE
+	// No inherited crash capture or crash submission UI.
+	launchApplication();
+#else
 	const auto result = CrashReports::Start();
 	v::match(result, [&](CrashReports::Status status) {
 		if (status == CrashReports::CantOpen) {
@@ -541,6 +545,7 @@ void Sandbox::singleInstanceChecked() {
 			refreshGlobalProxy();
 		}, window->lifetime());
 	});
+#endif
 }
 
 void Sandbox::socketDisconnected() {
