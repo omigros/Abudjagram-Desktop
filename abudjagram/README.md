@@ -1,10 +1,10 @@
 # Abudjagram Desktop: bootstrap for Windows
 
-Abudjagram is a planned native, unofficial Telegram client based on MawGram / exDesktop / Telegram Desktop. The old web-based Abudjagram is not the base and is not a remote for this checkout.
+Abudjagram is a native, unofficial Telegram client based on MawGram / exDesktop / Telegram Desktop. The native client uses a dedicated branch of the Abudjagram repository.
 
 - Source baseline: MawGram `main`, commit `6b35ae49cb82a1cd262f36e30f69ddcdca98e1f3`. This is a fixed starting point, not a claim of a stable Windows release.
 - Target: Windows 10 x64 (19044 LTSC as a verification target) and Windows 11 x64. Support is not verified until the Release portable package is launched on both. The current upstream only declares Linux workflows in this tree.
-- The bootstrap imports the separately tracked assets below, and provides a read-only build preflight. It does not build, install or run the upstream app, use an existing Telegram account, create a remote or publish anything.
+- This document records the original asset import and Windows build preflight.
 
 ## Assets only from the old project
 
@@ -17,7 +17,7 @@ Source tree: https://github.com/omigros/abudjagram/tree/948713b00e7012f957c11313
 | `branding/tray-girl-a.png` | `electron/tray-icons/girl-A.png` | `fbf80a989c0c2912f7354f66de99ed7e8ad31acd` |
 | `branding/launcher-original.png` | `electron/icon.png` | `49e9c4fec4de349c97e5125b59d084e781ac4559` |
 
-The previous app's default app/tray selection was `girl-A`. Its repository provides GPLv3 at the root; downstream packaging should additionally confirm the illustration provenance and whether an editable art source must accompany the icons. Keep upstream attribution. The images are staged separately, not yet wired into native resources. No browser application code is imported.
+The previous app's default app/tray selection was `girl-A`. Its repository provides GPLv3 at the root; downstream packaging should additionally confirm the illustration provenance and whether an editable art source must accompany the icons. Keep upstream attribution. The native client uses these application and tray images. No browser application code is imported.
 
 ## Build gates
 

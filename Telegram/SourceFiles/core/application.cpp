@@ -10,8 +10,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "data/data_forum_topic.h"
 #include "ui/emoji_config.h"
-#include "extera/extera_update.h"
-#include "extera/extera_changelog.h"
 #include "extera/extera_ws_proxy.h"
 #include "extera/extera_streamer.h"
 #include "extera/extera_plugins.h"
@@ -752,16 +750,12 @@ void Application::run() {
 
 #if !defined Q_OS_WIN || defined Q_OS_WINRT || defined OS_WIN_STORE
 	// Do not auto-start inherited services in the standalone Windows fork.
-	Extera::StartBadges();
-	Extera::SupporterGifts::Start();
 	Extera::Plugins::Start();
-	Extera::Update::Start();
 	Extera::WsProxy::Start();
-	Extera::StartWelcome();
-	Extera::Changelog::Start();
 	Extera::Streamer::Start();
 #endif
 
+	Extera::StartWelcome();
 	Test::Fire(u"launch_finished"_q);
 	Test::Start();
 }
@@ -1630,7 +1624,7 @@ bool Application::openInternalUrl(const QString &url, QVariant context) {
 }
 
 QString Application::changelogLink() const {
-	return u"https://github.com/metawka/MawGram/releases"_q;
+	return u"https://github.com/omigros/abudjagram/tree/abudjagram/windows-bootstrap"_q;
 }
 
 bool Application::openCustomUrl(

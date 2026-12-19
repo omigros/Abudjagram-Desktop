@@ -9594,7 +9594,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_exd_sync_clear" = "Delete Cloud Copy";
 "lng_exd_sync_auto" = "Auto Sync";
 "lng_exd_sync_keys" = "Include API Keys";
-"lng_exd_sync_about" = "Abudjagram settings and presets are stored in the Telegram cloud via @MawGram_bot and are available on other devices with this account.";
+"lng_exd_sync_about" = "Settings are stored locally.";
 "lng_exd_sync_uploaded" = "Settings uploaded to the cloud";
 "lng_exd_sync_restored" = "Settings restored. Some changes apply after restart.";
 "lng_exd_sync_cleared" = "Cloud copy deleted";
@@ -9603,7 +9603,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_exd_sync_restore_sure" = "Current settings will be replaced with the cloud copy.";
 "lng_exd_sync_clear_sure" = "The settings copy in the cloud will be deleted.";
 "lng_exd_presets" = "Settings Presets";
-"lng_exd_presets_about" = "A preset stores the current Abudjagram settings under a name and syncs together with them.";
+"lng_exd_presets_about" = "Save your current settings under a name on this device.";
 "lng_exd_presets_save" = "Save Current Settings";
 "lng_exd_presets_name" = "Preset name";
 "lng_exd_presets_empty" = "No saved presets";
@@ -9802,14 +9802,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_exd_guard_blocked_text" = "The check found a critical threat. The plugin is marked as unwanted and cannot be installed.";
 "lng_exd_guard_blocked_before" = "This plugin was previously marked as unwanted after a security check and cannot be installed.";
 "lng_exd_guard_disabled" = "The plugin is disabled and marked as unwanted.";
-"lng_exd_guard_report" = "Report Plugin";
+"lng_exd_guard_report" = "Copy report";
 "lng_exd_guard_report_header" = "Plugin report";
 "lng_exd_guard_report_name" = "Name";
 "lng_exd_guard_report_version" = "Version";
 "lng_exd_guard_report_author" = "Authors";
 "lng_exd_guard_report_score" = "Score";
 "lng_exd_guard_report_sent" = "The report has been sent.";
-"lng_exd_guard_report_copied" = "Direct messages of the channel are unavailable. The report text is copied.";
+"lng_exd_guard_report_copied" = "Report copied.";
 "lng_exd_guard_report_failed" = "The plugins channel could not be found.";
 "lng_exd_guard_rule_session" = "Access to session data";
 "lng_exd_guard_rule_exfiltration" = "Data sending to external servers";

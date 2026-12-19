@@ -22,7 +22,8 @@ constexpr auto AppId = "{807217DA-C54D-493B-89AB-4B0315C07B88}"_cs;
 constexpr auto AppNameOld = "Telegram Win (Unofficial)"_cs;
 constexpr auto AppName = "Abudjagram"_cs;
 constexpr auto AppFile = "Telegram"_cs;
+// Keep the storage schema monotonic across the fork.
 constexpr auto AppVersion = 7004004;
-constexpr auto AppVersionStr = "7.4.4";
+constexpr auto AppVersionStr = "0.1 Beta";
 constexpr auto AppBetaVersion = false;
 constexpr auto AppAlphaVersion = TDESKTOP_ALPHA_VERSION;

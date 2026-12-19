@@ -2038,10 +2038,6 @@ PRIVATE
     extera/exd_crash_log.h
     extera/exd_settings_sync.cpp
     extera/exd_settings_sync.h
-    extera/exd_update_box.cpp
-    extera/exd_update_box.h
-    extera/extera_changelog.cpp
-    extera/extera_changelog.h
     extera/extera_cross_send.cpp
     extera/extera_cross_send.h
     extera/extera_update.h

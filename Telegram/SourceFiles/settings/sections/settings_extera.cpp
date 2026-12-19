@@ -8,7 +8,6 @@
 #include "core/file_utilities.h"
 #include "core/version.h"
 #include "window/notifications_manager.h"
-#include "extera/extera_app_icon.h"
 #include "extera/exd_md3.h"
 #include "extera/maw_glass.h"
 #include "extera/maw_typing_anim.h"
@@ -46,7 +45,6 @@
 #include "extera/extera_streamer.h"
 #include "extera/extera_ai_chat.h"
 #include "extera/extera_welcome.h"
-#include "extera/extera_changelog.h"
 #include "extera/extera_plugins_ui.h"
 #include "boxes/reactions_settings_box.h"
 #include "extera/extera_plugins.h"
@@ -54,7 +52,6 @@
 #include "lang/lang_keys.h"
 #include "lang/lang_instance.h"
 #include "extera/exd_settings_sync.h"
-#include "extera/exd_update_box.h"
 #include "base/unixtime.h"
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
@@ -949,307 +946,6 @@ void AddBetaBadge(
 	return result;
 }
 
-void AddSupportSteps(not_null<Ui::GenericBox*> box) {
-	const auto step = [&](
-			const style::icon *icon,
-			rpl::producer<QString> title,
-			rpl::producer<TextWithEntities> text) {
-		const auto row = box->addRow(
-			object_ptr<Ui::VerticalLayout>(box),
-			st::exteraBadgeStepPadding);
-		const auto titleLabel = row->add(
-			object_ptr<Ui::FlatLabel>(
-				row,
-				std::move(title),
-				st::exteraBadgeStepTitle),
-			st::exteraBadgeStepLabelPadding);
-		const auto textLabel = row->add(
-			object_ptr<Ui::FlatLabel>(
-				row,
-				std::move(text),
-				st::exteraBadgeStepText),
-			st::exteraBadgeStepLabelPadding);
-		textLabel->setClickHandlerFilter([=](const auto &...) {
-			crl::on_main(box, [=] { box->closeBox(); });
-			return true;
-		});
-		const auto iconWidget = Ui::CreateChild<Ui::RpWidget>(row);
-		iconWidget->resize(icon->width(), icon->height());
-		iconWidget->paintRequest() | rpl::on_next([=] {
-			auto p = QPainter(iconWidget);
-			icon->paint(p, 0, 0, iconWidget->width(), st::windowFg->c);
-		}, iconWidget->lifetime());
-		titleLabel->topValue() | rpl::on_next([=](int top) {
-			iconWidget->moveToLeft(0, top);
-		}, iconWidget->lifetime());
-	};
-	step(
-		&st::menuIconEarn,
-		tr::lng_exd_support_step1_title(),
-		tr::lng_exd_support_step1_text(
-			lt_link,
-			rpl::single(Ui::Text::Link(
-				u"@MawGram_bot"_q,
-				u"https://t.me/MawGram_bot?start=support"_q)),
-			tr::marked));
-	step(
-		&st::menuIconPhoto,
-		tr::lng_exd_support_step2_title(),
-		tr::lng_exd_support_step2_text(
-			lt_user,
-			rpl::single(Ui::Text::Link(
-				u"@MawGram_bot"_q,
-				u"https://t.me/MawGram_bot?start=support"_q)),
-			tr::marked));
-	step(
-		&st::menuIconPremium,
-		tr::lng_exd_support_step3_title(),
-		tr::lng_exd_support_step3_text(tr::rich));
-}
-
-void ShowBadgeInfoBox(not_null<Window::SessionController*> controller) {
-	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setWidth(st::exteraInstallWidth);
-		box->setNoContentMargin(true);
-		box->addTopButton(st::boxTitleClose, [=] { box->closeBox(); });
-		const auto session = &controller->session();
-
-		const auto logoSize = st::exteraBadgeLogoSize;
-		const auto logo = box->addRow(
-			object_ptr<Ui::FixedHeightWidget>(box, logoSize),
-			st::exteraBadgeLogoPadding);
-		logo->paintRequest() | rpl::on_next([=] {
-			static const auto image = QImage(u":/gui/art/logo_256.png"_q);
-			auto p = QPainter(logo);
-			auto hq = PainterHighQualityEnabler(p);
-			p.drawImage(
-				QRect((logo->width() - logoSize) / 2, 0, logoSize, logoSize),
-				image);
-		}, logo->lifetime());
-
-		box->addRow(
-			object_ptr<Ui::FlatLabel>(
-				box,
-				tr::lng_exd_support_title(),
-				st::exteraBadgeTitle),
-			st::exteraBadgeTitlePadding,
-			style::al_top);
-		box->addRow(
-			object_ptr<Ui::FlatLabel>(
-				box,
-				tr::lng_exd_support_text(),
-				st::exteraBadgeText),
-			st::exteraBadgeTextPadding,
-			style::al_top);
-
-		AddSupportSteps(box);
-
-		const auto preview = box->addRow(
-			object_ptr<Ui::FixedHeightWidget>(box, st::exteraBadgePreviewHeight),
-			st::exteraBadgePreviewPadding);
-		const auto user = session->user();
-		const auto view = preview->lifetime().make_state<
-			Ui::PeerUserpicView>();
-		const auto badgeId = [&] {
-			if (const auto own = Extera::BadgeEmoji(user)) {
-				return own;
-			} else if (const auto donor = Extera::BadgeTypeEmoji(u"donor"_q)) {
-				return donor;
-			}
-			return Extera::BadgeTypeEmoji(u"default"_q);
-		}();
-		auto nameText = TextWithEntities{ user->name() };
-		if (badgeId) {
-			nameText.append(' ').append(Data::SingleCustomEmoji(badgeId));
-		} else {
-			nameText.append(QString::fromUtf8(" \xE2\x9D\xA4\xEF\xB8\x8F"));
-		}
-		const auto name = CreateMarqueeLabel(
-			preview,
-			session,
-			st::exteraBadgePreviewName,
-			nameText);
-		const auto message = Ui::CreateChild<Ui::FlatLabel>(
-			preview,
-			tr::lng_exd_support_preview(),
-			st::exteraBadgePreviewText);
-		preview->widthValue() | rpl::on_next([=](int width) {
-			const auto left = st::exteraBadgePreviewUserpic
-				+ st::exteraBadgePreviewSkip * 3;
-			name->resize(
-				width - left - st::exteraBadgePreviewSkip,
-				name->height());
-			message->resizeToWidth(width - left - st::exteraBadgePreviewSkip);
-			name->moveToLeft(left, st::exteraBadgePreviewSkip);
-			message->moveToLeft(
-				left,
-				st::exteraBadgePreviewSkip + name->height());
-		}, preview->lifetime());
-		preview->paintRequest() | rpl::on_next([=] {
-			auto p = Painter(preview);
-			auto hq = PainterHighQualityEnabler(p);
-			const auto size = st::exteraBadgePreviewUserpic;
-			const auto skip = st::exteraBadgePreviewSkip;
-			user->paintUserpic(
-				p,
-				*view,
-				skip,
-				(preview->height() - size) / 2,
-				size);
-			p.setPen(Qt::NoPen);
-			p.setBrush(st::windowBgOver);
-			const auto left = size + skip * 2;
-			p.drawRoundedRect(
-				QRect(left, 0, preview->width() - left, preview->height()),
-				st::bubbleRadiusLarge,
-				st::bubbleRadiusLarge);
-		}, preview->lifetime());
-
-		box->addButton(tr::lng_exd_badge_contact(), [=] {
-			UrlClickHandler::Open(
-				u"https://t.me/MawGram_bot?start=support"_q);
-			box->closeBox();
-		});
-	}));
-}
-
-void ShowAppIconBox(not_null<Window::SessionController*> controller) {
-	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setTitle(tr::lng_extera_app_icon());
-		box->setWidth(st::exteraAppIconBoxWidth);
-		box->addTopButton(st::boxTitleClose, [=] { box->closeBox(); });
-		const auto variants = Extera::AppIcon::Variants();
-		const auto count = int(variants.size());
-		auto titles = std::vector<QString>();
-		titles.reserve(variants.size());
-		for (const auto &variant : variants) {
-			titles.push_back(Extera::AppIcon::Title(variant));
-		}
-		const auto currentId = Extera::String(u"app_icon"_q);
-		const auto currentSquare = Extera::Bool(u"app_icon_square"_q);
-		const auto current = [&] {
-			for (auto i = 0; i != count; ++i) {
-				if (variants[i].id == currentId) {
-					return i;
-				}
-			}
-			return 0;
-		}();
-		struct State {
-			int selected = 0;
-			bool square = false;
-			std::vector<QImage> images;
-		};
-		const auto state = box->lifetime().make_state<State>();
-		state->selected = current;
-		state->square = currentSquare;
-		const auto ratio = style::DevicePixelRatio();
-		const auto size = st::exteraAppIconSize;
-		const auto render = [=] {
-			state->images.clear();
-			for (const auto &variant : variants) {
-				auto image = Extera::AppIcon::Render(
-					size * ratio,
-					variant.id,
-					state->square);
-				image.setDevicePixelRatio(ratio);
-				state->images.push_back(std::move(image));
-			}
-		};
-		render();
-
-		const auto columns = 3;
-		const auto cell = st::exteraAppIconCellWidth;
-		const auto cellHeight = st::exteraAppIconCellHeight;
-		const auto rows = (count + columns - 1) / columns;
-		const auto grid = box->addRow(
-			object_ptr<Ui::FixedHeightWidget>(box, rows * cellHeight),
-			st::exteraAppIconGridPadding);
-		const auto skip = [=] {
-			return (grid->width() - columns * cell) / 2;
-		};
-		grid->paintRequest() | rpl::on_next([=] {
-			auto p = QPainter(grid);
-			auto hq = PainterHighQualityEnabler(p);
-			const auto left = skip();
-			for (auto i = 0; i != count; ++i) {
-				const auto x = left + (i % columns) * cell;
-				const auto y = (i / columns) * cellHeight + 4;
-				const auto rect = QRect(x + (cell - size) / 2, y, size, size);
-				p.drawImage(rect, state->images[i]);
-				if (i == state->selected) {
-					p.setBrush(Qt::NoBrush);
-					p.setPen(QPen(st::windowActiveTextFg, st::lineWidth * 2));
-					const auto outer = rect.marginsAdded({ 4, 4, 4, 4 });
-					if (state->square) {
-						const auto radius = outer.width() * 0.25;
-						p.drawRoundedRect(outer, radius, radius);
-					} else {
-						p.drawEllipse(outer);
-					}
-				}
-				p.setPen(st::windowFg);
-				p.setFont(st::exteraAppIconCaptionFont);
-				p.drawText(
-					QRect(
-						x,
-						y + size + st::exteraAppIconCaptionSkip,
-						cell,
-						st::exteraAppIconCaptionFont->height),
-					Qt::AlignHCenter | Qt::AlignTop,
-					st::exteraAppIconCaptionFont->elided(
-						titles[i],
-						cell - 4));
-			}
-		}, grid->lifetime());
-		grid->setCursor(style::cur_pointer);
-		grid->events(
-		) | rpl::filter([](not_null<QEvent*> e) {
-			return e->type() == QEvent::MouseButtonRelease;
-		}) | rpl::on_next([=](not_null<QEvent*> e) {
-			const auto point = static_cast<QMouseEvent*>(e.get())->pos();
-			const auto column = (point.x() - skip()) / cell;
-			const auto row = point.y() / cellHeight;
-			const auto index = row * columns + column;
-			if (point.x() < skip()
-				|| column >= columns
-				|| index < 0
-				|| index >= count) {
-				return;
-			}
-			state->selected = index;
-			grid->update();
-		}, grid->lifetime());
-
-		const auto square = box->addRow(
-			object_ptr<Ui::Checkbox>(
-				box,
-				tr::lng_exd_app_icon_square(tr::now),
-				currentSquare,
-				st::defaultBoxCheckbox),
-			st::exteraAppIconGridPadding);
-		square->checkedChanges() | rpl::on_next([=](bool checked) {
-			state->square = checked;
-			render();
-			grid->update();
-		}, square->lifetime());
-
-		box->addButton(tr::lng_extera_app_icon_apply(), [=] {
-			const auto index = state->selected;
-			const auto changed = (index != current)
-				|| (state->square != currentSquare);
-			box->closeBox();
-			if (!changed) {
-				return;
-			}
-			Config().setString(u"app_icon"_q, variants[index].id);
-			Config().setBool(u"app_icon_square"_q, state->square);
-			Extera::AppIcon::Apply();
-		});
-		box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
-	}));
-}
-
 void ShowGifBotBox(not_null<Window::SessionController*> controller) {
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
 		box->setTitle(tr::lng_exd_gif_bot());
@@ -1375,21 +1071,10 @@ void AddAbout(SectionBuilder &builder, rpl::producer<QString> text) {
 }
 
 void AddHeader(SectionBuilder &builder) {
-	const auto controller = builder.controller();
 	builder.addControl({
 		.factory = [=](not_null<Ui::VerticalLayout*> container) {
 			auto result = object_ptr<Ui::VerticalLayout>(container);
 			const auto raw = result.data();
-			if (controller) {
-				raw->setCursor(style::cur_pointer);
-				raw->events() | rpl::filter([](not_null<QEvent*> e) {
-					return (e->type() == QEvent::MouseButtonRelease)
-						&& (static_cast<QMouseEvent*>(e.get())->button()
-							== Qt::LeftButton);
-				}) | rpl::on_next([=] {
-					Exd::ShowUpdateBox(controller);
-				}, raw->lifetime());
-			}
 			const auto size = st::exteraHeaderLogoSize;
 			const auto logo = raw->add(
 				object_ptr<Ui::FixedHeightWidget>(raw, size),
@@ -2506,210 +2191,6 @@ void PartAppearance2(SectionBuilder &builder) {
 	});
 }
 
-void AddAppIconGrid(SectionBuilder &builder) {
-	const auto variants = Extera::AppIcon::Variants();
-	const auto count = int(variants.size());
-	auto titles = std::vector<QString>();
-	titles.reserve(variants.size());
-	for (const auto &variant : variants) {
-		titles.push_back(Extera::AppIcon::Title(variant));
-	}
-	const auto findIndex = [=](const QString &id) {
-		for (auto i = 0; i != count; ++i) {
-			if (variants[i].id == id) {
-				return i;
-			}
-		}
-		return 0;
-	};
-	struct State {
-		int selected = 0;
-		bool square = false;
-		std::vector<QImage> images;
-	};
-	const auto state = std::make_shared<State>();
-	state->selected = findIndex(Extera::String(u"app_icon"_q));
-	state->square = Extera::Bool(u"app_icon_square"_q);
-	const auto ratio = style::DevicePixelRatio();
-	const auto size = st::exteraAppIconSize;
-	const auto render = [=] {
-		state->images.clear();
-		for (const auto &variant : variants) {
-			auto image = Extera::AppIcon::Render(
-				size * ratio,
-				variant.id,
-				state->square);
-			image.setDevicePixelRatio(ratio);
-			state->images.push_back(std::move(image));
-		}
-	};
-	render();
-
-	const auto minCell = style::ConvertScale(78);
-	const auto cellHeight = st::exteraAppIconCellHeight;
-	const auto topPad = style::ConvertScale(10);
-	const auto hPad = style::ConvertScale(16);
-	const auto columnsFor = [=](int width) {
-		const auto avail = std::max(minCell, width - 2 * hPad);
-		return std::max(1, std::min(count, avail / minCell));
-	};
-	const auto rowsFor = [=](int width) {
-		const auto cols = columnsFor(width);
-		return (count + cols - 1) / cols;
-	};
-
-	builder.add([=](const WidgetContext &ctx) {
-		auto result = object_ptr<Ui::FixedHeightWidget>(
-			ctx.container,
-			cellHeight + topPad * 2);
-		const auto raw = result.data();
-		if (style::Md3Grouped()) {
-			raw->setProperty("md3GroupedRow", true);
-		}
-		raw->widthValue(
-		) | rpl::on_next([=](int width) {
-			if (width > 0) {
-				const auto target = rowsFor(width) * cellHeight + topPad * 2;
-				if (raw->height() != target) {
-					raw->resize(width, target);
-				}
-			}
-		}, raw->lifetime());
-		raw->paintRequest() | rpl::on_next([=] {
-			auto p = QPainter(raw);
-			auto hq = PainterHighQualityEnabler(p);
-			if (style::Md3Grouped()) {
-				Ui::PaintGroupedRow(p, raw, st::windowBg->c, false);
-			}
-			const auto cols = columnsFor(raw->width());
-			const auto avail = std::max(1, raw->width() - 2 * hPad);
-			const auto slot = avail / float64(cols);
-			for (auto i = 0; i != count; ++i) {
-				const auto col = i % cols;
-				const auto row = i / cols;
-				const auto x = hPad + qRound(col * slot);
-				const auto w = std::max(size, qRound(slot));
-				const auto y = topPad + row * cellHeight + 4;
-				const auto rect = QRect(x + (w - size) / 2, y, size, size);
-				p.drawImage(rect, state->images[i]);
-				if (i == state->selected) {
-					p.setBrush(Qt::NoBrush);
-					p.setPen(QPen(st::windowActiveTextFg, st::lineWidth * 2));
-					const auto outer = rect.marginsAdded({ 4, 4, 4, 4 });
-					if (state->square) {
-						const auto radius = outer.width() * 0.25;
-						p.drawRoundedRect(outer, radius, radius);
-					} else {
-						p.drawEllipse(outer);
-					}
-				}
-				p.setPen(st::windowFg);
-				p.setFont(st::exteraAppIconCaptionFont);
-				p.drawText(
-					QRect(
-						x,
-						y + size + st::exteraAppIconCaptionSkip,
-						w,
-						st::exteraAppIconCaptionFont->height),
-					Qt::AlignHCenter | Qt::AlignTop,
-					st::exteraAppIconCaptionFont->elided(
-						titles[i],
-						w - 4));
-			}
-		}, raw->lifetime());
-		raw->setCursor(style::cur_pointer);
-		raw->events(
-		) | rpl::filter([](not_null<QEvent*> e) {
-			return e->type() == QEvent::MouseButtonRelease;
-		}) | rpl::on_next([=](not_null<QEvent*> e) {
-			const auto point = static_cast<QMouseEvent*>(e.get())->pos();
-			const auto cols = columnsFor(raw->width());
-			const auto avail = std::max(1, raw->width() - 2 * hPad);
-			const auto slot = avail / float64(cols);
-			const auto column = int((point.x() - hPad) / slot);
-			const auto row = (point.y() - topPad) / cellHeight;
-			const auto index = row * cols + column;
-			if (point.x() < hPad
-				|| point.x() >= raw->width() - hPad
-				|| column < 0
-				|| column >= cols
-				|| point.y() < topPad
-				|| index < 0
-				|| index >= count) {
-				return;
-			}
-			if (state->selected != index) {
-				Config().setString(u"app_icon"_q, variants[index].id);
-				Extera::AppIcon::Apply();
-			}
-		}, raw->lifetime());
-		Config().changes(
-		) | rpl::filter([](const QString &key) {
-			return key == u"app_icon"_q || key == u"app_icon_square"_q;
-		}) | rpl::on_next([=] {
-			const auto nextSelected = findIndex(Extera::String(u"app_icon"_q));
-			const auto nextSquare = Extera::Bool(u"app_icon_square"_q);
-			const auto squareChanged = (state->square != nextSquare);
-			state->selected = nextSelected;
-			state->square = nextSquare;
-			if (squareChanged) {
-				render();
-			}
-			raw->update();
-		}, raw->lifetime());
-		return SectionBuilder::WidgetToAdd{
-			.widget = std::move(result),
-			.margin = style::Md3Grouped()
-				? style::margins()
-				: st::exteraAppIconGridPadding,
-		};
-	}, [=] {
-		return SearchEntry{
-			.id = u"extera/app_icon"_q,
-			.title = tr::lng_extera_app_icon(tr::now),
-			.keywords = { u"icon"_q, u"logo"_q, u"app"_q },
-		};
-	});
-
-	const auto square = builder.addButton({
-		.id = u"extera/app_icon_square"_q,
-		.title = tr::lng_exd_app_icon_square(),
-		.st = &st::settingsButtonNoIcon,
-		.toggled = rpl::single(
-			Extera::Bool(u"app_icon_square"_q)
-		) | rpl::then(
-			Config().changes(
-			) | rpl::filter([](const QString &key) {
-				return key == u"app_icon_square"_q;
-			}) | rpl::map([] {
-				return Extera::Bool(u"app_icon_square"_q);
-			})
-		),
-		.keywords = { u"icon"_q, u"square"_q },
-	});
-	if (square) {
-		square->toggledChanges(
-		) | rpl::on_next([=](bool value) {
-			if (value != Extera::Bool(u"app_icon_square"_q)) {
-				Config().setBool(u"app_icon_square"_q, value);
-				Extera::AppIcon::Apply();
-			}
-		}, square->lifetime());
-	}
-}
-
-void PartAppearance3(SectionBuilder &builder) {
-	[[maybe_unused]] const auto controller = builder.controller();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_extera_app_icon());
-	builder.card([&] {
-		AddAppIconGrid(builder);
-	});
-
-	builder.addDivider();
-}
-
 void PartAppearance4(SectionBuilder &builder) {
 	[[maybe_unused]] const auto controller = builder.controller();
 
@@ -3617,42 +3098,9 @@ void PartOther0(SectionBuilder &builder) {
 					Maw::Onboarding::Show(controller);
 				}
 			},
-			.keywords = { u"onboarding"_q, u"wizard"_q, u"komaru"_q, u"мастер"_q, u"настройка"_q, u"комару"_q },
+			.keywords = { u"onboarding"_q, u"wizard"_q, u"мастер"_q, u"настройка"_q },
 		});
 	});
-	AddAbout(builder, rpl::single(u"Откроет 3D-карусель первичной настройки Abudjagram: стиль, 25 HD-обоев, акцент, масштаб, аватарки, иконку, анимации и панели."_q));
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_exd_badge_title());
-	builder.card([&] {
-		builder.addButton({
-			.id = u"extera/badge_buy"_q,
-			.title = tr::lng_exd_badge_get(),
-			.icon = { &st::menuIconPremium },
-			.onClick = [=] { ShowBadgeInfoBox(controller); },
-			.keywords = { u"badge"_q, u"verified"_q },
-		});
-	});
-	AddAbout(builder, tr::lng_exd_badge_about());
-
-	builder.addSkip();
-	builder.card([&] {
-		builder.addButton({
-			.id = u"extera/default_client"_q,
-			.title = tr::lng_exd_default_client(),
-			.icon = { &st::menuIconLink },
-			.onClick = [=] {
-				Extera::AppIcon::MakeDefaultClient();
-				if (controller) {
-					controller->showToast(tr::lng_exd_default_client_done(
-						tr::now));
-				}
-			},
-			.keywords = { u"default"_q, u"tg"_q, u"links"_q },
-		});
-	});
-	AddAbout(builder, tr::lng_exd_default_client_about());
-
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_maw_sounds_title());
 	builder.card([&] {
@@ -3706,100 +3154,6 @@ void PartOther0(SectionBuilder &builder) {
 			rpl::single(u"Звук при возврате назад (Esc)"_q),
 			{});
 	});
-}
-
-void PartOther1(SectionBuilder &builder) {
-	[[maybe_unused]] const auto controller = builder.controller();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_exd_donate());
-	builder.card([&] {
-		const auto wallet = [&](
-				const QString &id,
-				rpl::producer<QString> title,
-				const QString &address) {
-			builder.addButton({
-				.id = u"extera/donate_"_q + id,
-				.title = std::move(title),
-				.icon = { &st::menuIconCopy },
-				.label = rpl::single((id == u"card"_q)
-					? address
-					: (address.left(6)
-						+ QString::fromUtf8("\xE2\x80\xA6")
-						+ address.right(4))),
-				.onClick = [=] {
-					QGuiApplication::clipboard()->setText(
-						QString(address).remove(' '));
-					controller->showToast(
-						tr::lng_exd_donate_copied(tr::now));
-				},
-				.keywords = { u"donate"_q, u"crypto"_q },
-			});
-		};
-		wallet(
-			u"card"_q,
-			tr::lng_exd_donate_card(),
-			u"2200 7021 9261 6667"_q);
-		wallet(
-			u"ton"_q,
-			tr::lng_exd_donate_ton(),
-			u"UQBBklguWPdtllk0jUozVZm6DLqbEzqsXUZ0lK6tiKGxAS0T"_q);
-		wallet(
-			u"usdt"_q,
-			tr::lng_exd_donate_usdt(),
-			u"TPbiCARyfZpUgFtQsuHsKVikphB6viD2jk"_q);
-	});
-	AddAbout(builder, tr::lng_exd_donate_about());
-}
-
-void PartOther2(SectionBuilder &builder) {
-	[[maybe_unused]] const auto controller = builder.controller();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_extera_updates());
-	builder.card([&] {
-		builder.addButton({
-			.id = u"extera/check_updates"_q,
-			.title = tr::lng_extera_check_updates(),
-			.icon = { &st::menuIconRestore },
-			.onClick = [=] {
-				Exd::ShowUpdateBox(controller);
-			},
-			.keywords = { u"update"_q, u"version"_q },
-		});
-		builder.addButton({
-			.id = u"extera/refresh_badges"_q,
-			.title = tr::lng_exd_refresh_badges(),
-			.icon = { &st::menuIconRestore },
-			.onClick = [=] {
-				Extera::RefreshBadges();
-				controller->showToast(
-					tr::lng_exd_refresh_badges_done(tr::now));
-			},
-			.keywords = { u"badges"_q, u"refresh"_q },
-		});
-		builder.addButton({
-			.id = u"extera/changelog"_q,
-			.title = tr::lng_exd_changelog_title(),
-			.icon = { &st::menuIconInfo },
-			.onClick = [=] {
-				if (controller) {
-					Extera::Changelog::Show(controller);
-				}
-			},
-			.keywords = { u"changelog"_q, u"release"_q, u"what's new"_q },
-		});
-		AddChoice(
-			builder,
-			u"auto_update"_q,
-			tr::lng_exd_auto_update,
-			{
-				&tr::lng_exd_auto_update_install,
-				&tr::lng_exd_auto_update_download,
-				&tr::lng_exd_auto_update_off,
-			});
-	});
-	builder.addDivider();
 }
 
 void PartOther3(SectionBuilder &builder) {
@@ -3870,43 +3224,6 @@ void PartOther3(SectionBuilder &builder) {
 	});
 }
 
-void PartMain2(SectionBuilder &builder) {
-	[[maybe_unused]] const auto showOther = builder.showOther();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_extera_port());
-	builder.card([&] {
-		AddLink(
-			builder,
-			u"developer"_q,
-			tr::lng_extera_port_developer(),
-			u"@metawka"_q,
-			u"https://t.me/metawka"_q,
-			{ &st::exteraIconDeveloper });
-		AddLink(
-			builder,
-			u"channel"_q,
-			tr::lng_extera_channel(),
-			u"@MawGram"_q,
-			u"https://t.me/MawGram"_q,
-			{ &st::exteraIconChannel });
-		AddLink(
-			builder,
-			u"forum"_q,
-			tr::lng_extera_forum(),
-			u"@MawGramChat"_q,
-			u"https://t.me/MawGramChat"_q,
-			{ &st::exteraIconForum });
-		AddLink(
-			builder,
-			u"website"_q,
-			tr::lng_extera_website(),
-			u"github.com/mawwki/MawGram"_q,
-			u"https://github.com/mawwki/MawGram"_q,
-			{ &st::exteraIconWebsite });
-	});
-}
-
 // Search
 
 [[nodiscard]] QString NormalizeQuery(QString text) {
@@ -3940,7 +3257,6 @@ void PartMain2(SectionBuilder &builder) {
 		{ u"плагин"_q, u"plugin"_q },
 		{ u"нейросет"_q, u"gpt"_q, u"модел"_q, u"model"_q, u"ai"_q, u"ии"_q },
 		{ u"обнов"_q, u"update"_q },
-		{ u"бейдж"_q, u"галочк"_q, u"badge"_q, u"verif"_q },
 		{ u"смешн"_q, u"кот"_q, u"риппл"_q, u"fun"_q, u"cats"_q, u"ripple"_q },
 		{ u"сообщен"_q, u"message"_q },
 		{ u"участник"_q, u"member"_q, u"participant"_q },
@@ -4218,7 +3534,6 @@ void FillSearchResults(
 		ExteraAiChatId(),
 		ExteraPrivacyId(),
 		ExteraNetworkId(),
-		ExteraUpdatesId(),
 		ExteraSupportId(),
 		ExteraOptimizationId(),
 	};
@@ -4323,11 +3638,6 @@ void AddCategoryGrid(SectionBuilder &builder) {
 				&st::exteraIconPlugins,
 				ExteraPluginsId,
 				QColor(0xE2, 0x55, 0x7B) },
-			{ [] { return tr::lng_exd_cat_updates(); },
-				[] { return tr::lng_exd_cat_updates_about(); },
-				&st::menuIconRestore,
-				ExteraUpdatesId,
-				QColor(0x3C, 0xB3, 0x71) },
 			{ [] { return tr::lng_exd_cat_fun(); },
 				[] { return tr::lng_exd_cat_fun_about(); },
 				&st::menuIconLike,
@@ -4711,7 +4021,7 @@ void PartPluginsLinks(SectionBuilder &builder) {
 			u"plugins_docs"_q,
 			tr::lng_extera_plugins_docs(),
 			QString(),
-			u"https://github.com/mawwki/MawGram/docs/"_q,
+			u"https://github.com/omigros/abudjagram/tree/abudjagram/windows-bootstrap/docs"_q,
 			{ &st::menuIconFaq });
 		for (const auto &source : Extera::PluginTrust::Sources()) {
 			if (source.id == 2189715950ULL
@@ -5124,7 +4434,6 @@ void BuildAppearance(SectionBuilder &builder) {
 		PartAppearance0(builder);
 		PartAppearance1(builder);
 		PartAppearance2(builder);
-		PartAppearance3(builder);
 		PartAppearance4(builder);
 		PartGeneral3(builder);
 		PartChats0(builder);
@@ -5439,13 +4748,6 @@ void BuildNetwork(SectionBuilder &builder) {
 	});
 }
 
-void BuildUpdates(SectionBuilder &builder) {
-	AddCategorySearch(builder, { ExteraUpdatesId() }, [&] {
-		PartOther2(builder);
-		PartOther3(builder);
-	});
-}
-
 void BuildFun(SectionBuilder &builder) {
 	AddCategorySearch(builder, { ExteraSupportId() }, [&] {
 		builder.addSkip();
@@ -5468,20 +4770,6 @@ void BuildFun(SectionBuilder &builder) {
 		});
 		AddAbout(builder, tr::lng_exd_cat_fun_about());
 	});
-}
-
-[[nodiscard]] QString ExdSyncDateText(TimeId date) {
-	return (date > 0)
-		? QLocale().toString(
-			base::unixtime::parse(date),
-			QLocale::ShortFormat)
-		: tr::lng_exd_sync_never(tr::now);
-}
-
-[[nodiscard]] QString ExdSyncError(const QString &error) {
-	return (error == u"NO_BACKUP"_q)
-		? tr::lng_exd_sync_empty(tr::now)
-		: tr::lng_exd_sync_failed(tr::now, lt_error, error);
 }
 
 void ShowPresetSaveBox(
@@ -5580,122 +4868,11 @@ void ShowPresetsBox(not_null<Window::SessionController*> controller) {
 	}));
 }
 
-void PartOtherSync(SectionBuilder &builder) {
-	[[maybe_unused]] const auto controller = builder.controller();
+void PartLocalPresets(SectionBuilder &builder) {
+	const auto controller = builder.controller();
 	if (!controller) {
 		return;
 	}
-	const auto session = &controller->session();
-	const auto local = std::make_shared<rpl::variable<QString>>(
-		ExdSyncDateText(Exd::SettingsSync::LocalDate()));
-	const auto cloud = std::make_shared<rpl::variable<QString>>(
-		tr::lng_exd_sync_checking(tr::now));
-	const auto refresh = [=] {
-		*local = ExdSyncDateText(Exd::SettingsSync::LocalDate());
-		Exd::SettingsSync::FetchCloudDate(session, [=](
-				TimeId date,
-				QString error) {
-			*cloud = error.isEmpty()
-				? ExdSyncDateText(date)
-				: tr::lng_exd_sync_unavailable(tr::now);
-		});
-	};
-	refresh();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_exd_sync_title());
-	builder.card([&] {
-		builder.addButton({
-			.id = u"extera/sync_local"_q,
-			.title = tr::lng_exd_sync_local(),
-			.st = &st::settingsButtonNoIcon,
-			.label = local->value(),
-		});
-		builder.addButton({
-			.id = u"extera/sync_cloud"_q,
-			.title = tr::lng_exd_sync_cloud(),
-			.st = &st::settingsButtonNoIcon,
-			.label = cloud->value(),
-			.onClick = refresh,
-		});
-	});
-	builder.addSkip();
-	builder.card([&] {
-		builder.addButton({
-			.id = u"extera/sync_upload"_q,
-			.title = tr::lng_exd_sync_upload(),
-			.icon = { &st::exteraIconExport },
-			.onClick = [=] {
-				Exd::SettingsSync::Upload(session, [=](QString error) {
-					controller->showToast(error.isEmpty()
-						? tr::lng_exd_sync_uploaded(tr::now)
-						: ExdSyncError(error));
-					refresh();
-				});
-			},
-			.keywords = { u"sync"_q, u"cloud"_q, u"backup"_q },
-		});
-		builder.addButton({
-			.id = u"extera/sync_restore"_q,
-			.title = tr::lng_exd_sync_restore(),
-			.icon = { &st::exteraIconImport },
-			.onClick = [=] {
-				controller->show(Ui::MakeConfirmBox({
-					.text = tr::lng_exd_sync_restore_sure(),
-					.confirmed = [=](Fn<void()> close) {
-						close();
-						Exd::SettingsSync::Restore(session, [=](
-								QString error) {
-							controller->showToast(error.isEmpty()
-								? tr::lng_exd_sync_restored(tr::now)
-								: ExdSyncError(error));
-							refresh();
-						});
-					},
-					.confirmText = tr::lng_exd_sync_restore(),
-				}));
-			},
-			.keywords = { u"sync"_q, u"cloud"_q, u"restore"_q },
-		});
-		builder.addButton({
-			.id = u"extera/sync_clear"_q,
-			.title = tr::lng_exd_sync_clear(),
-			.icon = { &st::exteraIconReset },
-			.onClick = [=] {
-				controller->show(Ui::MakeConfirmBox({
-					.text = tr::lng_exd_sync_clear_sure(),
-					.confirmed = [=](Fn<void()> close) {
-						close();
-						Exd::SettingsSync::Clear(session, [=](
-								QString error) {
-							controller->showToast(error.isEmpty()
-								? tr::lng_exd_sync_cleared(tr::now)
-								: ExdSyncError(error));
-							refresh();
-						});
-					},
-					.confirmText = tr::lng_exd_sync_clear(),
-					.confirmStyle = &st::attentionBoxButton,
-				}));
-			},
-			.keywords = { u"sync"_q, u"cloud"_q },
-		});
-	});
-	builder.addSkip();
-	builder.card([&] {
-		AddToggle(
-			builder,
-			u"exd_sync_auto"_q,
-			tr::lng_exd_sync_auto(),
-			{ u"sync"_q, u"cloud"_q });
-		AddToggle(
-			builder,
-			u"exd_sync_keys"_q,
-			tr::lng_exd_sync_keys(),
-			{ u"sync"_q, u"api"_q });
-	});
-	AddAbout(builder, tr::lng_exd_sync_about());
-
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_exd_presets());
 	builder.card([&] {
@@ -5766,10 +4943,8 @@ void BuildOther(SectionBuilder &builder) {
 		builder,
 		rpl::single(u"Мониторинг нагрузки CPU/RAM, список самых тяжёлых эффектов и профили производительности для слабых ПК."_q));
 	PartOther0(builder);
-	PartOther1(builder);
-	PartOther2(builder);
 	PartOther3(builder);
-	PartOtherSync(builder);
+	PartLocalPresets(builder);
 }
 
 void BuildMain(SectionBuilder &builder) {
@@ -5811,7 +4986,6 @@ using ExteraNavigation = ExteraSection<7>;
 using ExteraAiChat = ExteraSection<8>;
 using ExteraPrivacy = ExteraSection<9>;
 using ExteraNetwork = ExteraSection<10>;
-using ExteraUpdates = ExteraSection<11>;
 using ExteraSupport = ExteraSection<12>;
 using ExteraOptimization = ExteraSection<13>;
 
@@ -5892,13 +5066,6 @@ const auto kNetworkMeta = BuildHelper({
 	.icon = &st::menuIconNetwork,
 }, BuildNetwork);
 
-const auto kUpdatesMeta = BuildHelper({
-	.id = ExteraUpdates::Id(),
-	.parentId = ExteraMain::Id(),
-	.title = &tr::lng_exd_cat_updates,
-	.icon = &st::menuIconRestore,
-}, BuildUpdates);
-
 const auto kSupportMeta = BuildHelper({
 	.id = ExteraSupport::Id(),
 	.parentId = ExteraMain::Id(),
@@ -5926,7 +5093,6 @@ const auto kOptimizationMeta = BuildHelper({
 	case 8: return kAiChatMeta;
 	case 9: return kPrivacyMeta;
 	case 10: return kNetworkMeta;
-	case 11: return kUpdatesMeta;
 	case 12: return kSupportMeta;
 	case 13: return kOptimizationMeta;
 	}
@@ -5946,7 +5112,6 @@ const auto kOptimizationMeta = BuildHelper({
 	case 8: return tr::lng_extera_ai_chat();
 	case 9: return tr::lng_exd_cat_privacy();
 	case 10: return tr::lng_exd_cat_network();
-	case 11: return tr::lng_exd_cat_updates();
 	case 12: return tr::lng_exd_cat_fun();
 	case 13: return rpl::single(u"Оптимизация"_q);
 	}
@@ -5969,357 +5134,6 @@ rpl::producer<QString> ExteraSection<Index>::title() {
 }
 
 } // namespace
-
-void ShowExteraAppIconBox(not_null<Window::SessionController*> controller) {
-	ShowAppIconBox(controller);
-}
-
-void ShowExteraSupportBox(not_null<Window::SessionController*> controller) {
-	ShowBadgeInfoBox(controller);
-}
-
-void SendBadgeCommand(
-		not_null<Main::Session*> session,
-		DocumentId emoji,
-		const QString &name) {
-	auto text = TextWithTags{ u"/set "_q };
-	if (emoji) {
-		text.text += u"emoji="_q + QString::number(emoji) + ' ';
-	}
-	text.text += name;
-	const auto send = [=](not_null<PeerData*> bot) {
-		auto message = Api::MessageToSend(
-			Api::SendAction(session->data().history(bot)));
-		message.textWithTags = text;
-		session->api().sendMessage(std::move(message));
-		base::call_delayed(crl::time(90000), session, [] {
-			Extera::RefreshBadges();
-		});
-	};
-	const auto username = u"MawGram_bot"_q;
-	if (const auto bot = session->data().peerByUsername(username)) {
-		send(bot);
-		return;
-	}
-	session->api().request(MTPcontacts_ResolveUsername(
-		MTP_flags(0),
-		MTP_string(username),
-		MTP_string()
-	)).done([=](const MTPcontacts_ResolvedPeer &result) {
-		session->data().processUsers(result.data().vusers());
-		session->data().processChats(result.data().vchats());
-		if (const auto bot = session->data().peerLoaded(
-				peerFromMTP(result.data().vpeer()))) {
-			send(bot);
-		}
-	}).send();
-}
-
-void ShowBadgeEditBox(not_null<Window::SessionController*> controller) {
-	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		const auto session = &controller->session();
-		const auto user = session->user();
-		box->setTitle(tr::lng_exd_badge_edit_title());
-		box->setWidth(st::boxWideWidth);
-
-		struct State {
-			DocumentId chosen = 0;
-			DocumentId initial = 0;
-			std::unique_ptr<Ui::Text::CustomEmoji> emoji;
-			Info::Profile::EmojiStatusPanel panel;
-		};
-		const auto state = box->lifetime().make_state<State>();
-		state->initial = state->chosen = Extera::BadgeEmoji(user);
-
-		const auto button = box->addRow(
-			object_ptr<Ui::SettingsButton>(
-				box,
-				tr::lng_exd_badge_edit_emoji(),
-				st::settingsButtonNoIcon),
-			style::margins());
-		const auto preview = Ui::CreateChild<Ui::RpWidget>(button);
-		const auto previewSize = Data::FrameSizeFromTag(
-			Data::CustomEmojiManager::SizeTag::Large
-		) / style::DevicePixelRatio();
-		preview->resize(previewSize, previewSize);
-		preview->setAttribute(Qt::WA_TransparentForMouseEvents);
-		const auto refresh = [=] {
-			state->emoji = state->chosen
-				? session->data().customEmojiManager().create(
-					state->chosen,
-					[=] { preview->update(); },
-					Data::CustomEmojiManager::SizeTag::Large)
-				: nullptr;
-			preview->update();
-		};
-		refresh();
-		button->sizeValue() | rpl::on_next([=](QSize outer) {
-			preview->moveToRight(
-				st::settingsButtonNoIcon.padding.right(),
-				(outer.height() - preview->height()) / 2);
-		}, preview->lifetime());
-		preview->paintRequest() | rpl::on_next([=] {
-			if (!state->emoji) {
-				return;
-			}
-			auto p = QPainter(preview);
-			state->emoji->paint(p, {
-				.textColor = st::windowFg->c,
-				.now = crl::now(),
-				.position = QPoint(0, 0),
-			});
-		}, preview->lifetime());
-		button->setClickedCallback([=] {
-			state->panel.show({
-				.controller = controller,
-				.button = preview,
-				.channelStatusMode = true,
-			});
-		});
-		state->panel.someCustomChosen(
-		) | rpl::on_next([=](const Info::Profile::EmojiStatusPanel::CustomChosen &chosen) {
-			if (chosen.id.documentId) {
-				state->chosen = chosen.id.documentId;
-				refresh();
-			}
-		}, box->lifetime());
-
-		const auto initialName = Extera::BadgeCustomText(user);
-		const auto field = box->addRow(
-			object_ptr<Ui::InputField>(
-				box,
-				st::defaultInputField,
-				tr::lng_exd_badge_edit_name(),
-				initialName),
-			st::boxRowPadding + QMargins(0, st::boxLittleSkip, 0, 0));
-		field->setMaxLength(40);
-		box->addRow(
-			object_ptr<Ui::FlatLabel>(
-				box,
-				tr::lng_exd_badge_edit_about(),
-				st::boxDividerLabel),
-			st::boxRowPadding + QMargins(0, st::boxLittleSkip, 0, 0));
-
-		const auto save = [=] {
-			const auto name = field->getLastText().trimmed();
-			const auto emoji = (state->chosen != state->initial)
-				? state->chosen
-				: DocumentId();
-			const auto text = (name != initialName) ? name : QString();
-			if (!emoji && text.isEmpty()) {
-				box->closeBox();
-				return;
-			}
-			SendBadgeCommand(session, emoji, text);
-			controller->showToast(tr::lng_exd_badge_edit_sent(tr::now));
-			box->closeBox();
-		};
-		field->submits() | rpl::on_next(save, field->lifetime());
-		box->addButton(tr::lng_settings_save(), save);
-		box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
-		box->setFocusCallback([=] { field->setFocusFast(); });
-	}));
-}
-
-void ShowExteraBadgeBox(
-		not_null<Window::SessionController*> controller,
-		not_null<PeerData*> peer,
-		const QString &text,
-		bool supporter) {
-	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-		box->setStyle(st::exteraInstallBox);
-		box->setWidth(st::exteraInstallWidth);
-		box->setNoContentMargin(true);
-		box->addTopButton(st::boxTitleClose, [=] { box->closeBox(); });
-		const auto session = &controller->session();
-		const auto own = peer->isSelf();
-		const auto bot = peer->isUser() && peer->asUser()->isBot();
-		const auto number = bot ? 0 : Extera::BadgeNumber(peer);
-		const auto holders = bot ? 0 : Extera::BadgeHolders(peer);
-		const auto emojiId = Extera::BadgeEmoji(peer);
-
-		const auto size = st::exteraBadgeLogoSize;
-		const auto top = box->addRow(
-			object_ptr<Ui::VerticalLayout>(box),
-			st::exdBadgeInfoPadding,
-			style::al_justify);
-		const auto infoGap = style::ConvertScale(20);
-		const auto info = top->add(
-			object_ptr<Ui::VerticalLayout>(top),
-			style::margins(size + infoGap, 0, 0, 0),
-			style::al_justify);
-		const auto spacer = top->add(object_ptr<Ui::RpWidget>(top));
-		const auto badge = Ui::CreateChild<Ui::RpWidget>(top);
-		badge->setGeometry(0, 0, size, size);
-		struct State {
-			std::unique_ptr<Ui::Text::CustomEmoji> emoji;
-		};
-		const auto state = badge->lifetime().make_state<State>();
-		if (emojiId) {
-			state->emoji = session->data().customEmojiManager().create(
-				emojiId,
-				[=] { badge->update(); },
-				Data::CustomEmojiManager::SizeTag::Isolated,
-				size);
-		}
-		badge->paintRequest() | rpl::on_next([=] {
-			auto p = QPainter(badge);
-			auto hq = PainterHighQualityEnabler(p);
-			if (state->emoji && state->emoji->ready()) {
-				state->emoji->paint(p, {
-					.textColor = st::windowFg->c,
-					.now = crl::now(),
-					.position = QPoint(0, 0),
-				});
-			} else if (!state->emoji) {
-				static const auto image = QImage(u":/gui/art/logo_256.png"_q);
-				p.drawImage(QRect(0, 0, size, size), image);
-			}
-		}, badge->lifetime());
-
-		info->add(
-			object_ptr<Ui::FlatLabel>(
-				info,
-				(number
-					? tr::lng_exd_badge_box_number(
-						lt_number,
-						rpl::single(QString::number(number)))
-					: tr::lng_exd_badge_box_plain()),
-				st::exdBadgeInfoTitle),
-			style::margins());
-		if (!text.isEmpty()) {
-			info->add(
-				object_ptr<Ui::FlatLabel>(
-					info,
-					rpl::single(text),
-					st::exdBadgeInfoText),
-				style::margins(0, st::exdBadgeInfoSkip, 0, 0));
-		}
-		const auto line = [&](QString value, rpl::producer<QString> label) {
-			if (value.isEmpty()) {
-				return;
-			}
-			info->add(
-				object_ptr<Ui::FlatLabel>(
-					info,
-					rpl::single(value),
-					st::exdBadgeInfoText),
-				style::margins(0, st::exdBadgeInfoLineSkip, 0, 0));
-			info->add(
-				object_ptr<Ui::FlatLabel>(
-					info,
-					std::move(label),
-					st::exteraBadgeStepText),
-				style::margins());
-		};
-		line(peer->name(), tr::lng_exd_badge_info_owner());
-		const auto kind = [&]() -> QString {
-			using Kind = Extera::BadgeKind;
-			switch (Extera::BadgeKindFor(peer)) {
-			case Kind::Porter:
-				return tr::lng_exd_badge_kind_porter(tr::now);
-			case Kind::PorterChannel:
-				return tr::lng_exd_badge_kind_official(tr::now);
-			case Kind::Developer:
-				return tr::lng_exd_badge_kind_developer(tr::now);
-			case Kind::OfficialChannel:
-				return tr::lng_exd_badge_kind_official(tr::now);
-			case Kind::Supporter:
-				return tr::lng_exd_badge_kind_supporter(tr::now);
-			case Kind::Custom:
-				return tr::lng_exd_badge_kind_custom(tr::now);
-			case Kind::Bughunter:
-				return tr::lng_exd_badge_kind_bughunter(tr::now);
-			case Kind::Helper:
-				return tr::lng_exd_badge_kind_helper(tr::now);
-			case Kind::Donor:
-				return tr::lng_exd_badge_kind_donor(tr::now);
-			case Kind::None:
-				break;
-			}
-			return QString();
-		}();
-		line(kind, tr::lng_exd_badge_info_type());
-		if (holders > 0) {
-			line(
-				(holders == 1)
-					? tr::lng_exd_badge_unique(tr::now)
-					: tr::lng_exd_badge_holders(
-						tr::now,
-						lt_count_decimal,
-						float64(holders)),
-				tr::lng_exd_badge_info_rarity());
-		}
-		line(Extera::BadgeSecondText(peer), tr::lng_exd_badge_info_second());
-
-		info->heightValue() | rpl::on_next([=](int height) {
-			spacer->resize(spacer->width(), std::max(size - height, 0));
-			badge->raise();
-		}, spacer->lifetime());
-
-		const auto buttons = box->addRow(
-			object_ptr<Ui::FixedHeightWidget>(
-				box,
-				st::exteraInstallButton.height),
-			style::margins(
-				st::exteraInstallButtonMargin.left(),
-				st::exteraInstallButtonMargin.top(),
-				st::exteraInstallButtonMargin.right(),
-				st::exteraInstallCancelMargin.bottom()));
-		auto list = std::vector<not_null<Ui::RoundButton*>>();
-		const auto add = [&](
-				rpl::producer<QString> title,
-				const style::RoundButton &st,
-				Fn<void()> callback) {
-			const auto button = Ui::CreateChild<Ui::RoundButton>(
-				buttons,
-				std::move(title),
-				st);
-			button->setFullRadius(true);
-			button->setTextTransform(
-				Ui::RoundButtonTextTransform::NoTransform);
-			button->setClickedCallback(std::move(callback));
-			list.push_back(button);
-		};
-		add(
-			tr::lng_close(),
-			st::exteraInstallCancel,
-			[=] { box->closeBox(); });
-		if (own && Extera::BadgeIsCustom(peer)) {
-			add(
-				tr::lng_exd_badge_box_change(),
-				st::exteraInstallButton,
-				[=] {
-					box->closeBox();
-					ShowBadgeEditBox(controller);
-				});
-		} else if (!own) {
-			add(
-				(supporter
-					? tr::lng_exd_badge_box_support()
-					: tr::lng_exd_badge_get()),
-				st::exteraInstallButton,
-				[=] {
-					box->closeBox();
-					UrlClickHandler::Open(
-						u"https://t.me/MawGram_bot?start=support"_q);
-				});
-		}
-		buttons->widthValue() | rpl::on_next([=](int width) {
-			const auto gap = st::exteraInstallCancelMargin.top();
-			if (list.size() == 1) {
-				list.front()->setFullWidth(width);
-				list.front()->moveToLeft(0, 0);
-				return;
-			}
-			const auto first = (width - gap) / 3;
-			list.front()->setFullWidth(first);
-			list.front()->moveToLeft(0, 0);
-			list.back()->setFullWidth(width - gap - first);
-			list.back()->moveToLeft(first + gap, 0);
-		}, buttons->lifetime());
-	}));
-}
 
 Type ExteraId() {
 	return ExteraMain::Id();
@@ -6419,10 +5233,6 @@ Type ExteraPrivacyId() {
 
 Type ExteraNetworkId() {
 	return ExteraNetwork::Id();
-}
-
-Type ExteraUpdatesId() {
-	return ExteraUpdates::Id();
 }
 
 Type ExteraSupportId() {

@@ -2619,15 +2619,6 @@ void SetupThemeSettings(
 			{ fontButton.get(), { .rippleShape = true } },
 		});
 	}
-	AddButtonWithIcon(
-		container,
-		tr::lng_extera_app_icon(),
-		st::settingsButton,
-		{ &st::exteraIconAppearance }
-	)->setClickedCallback([=] {
-		ShowExteraAppIconBox(controller);
-	});
-
 	Ui::AddSkip(container, st::settingsCheckboxesSkip);
 }
 

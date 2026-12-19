@@ -48,24 +48,11 @@ rpl::producer<TextWithEntities> Text2() {
 		lt_gpl_link,
 		rpl::single(tr::link(
 			"GNU GPL",
-			"https://github.com/metawka/MawGram/blob/main/LICENSE")),
+			"https://github.com/omigros/abudjagram/blob/abudjagram/windows-bootstrap/LICENSE")),
 		lt_github_link,
 		rpl::single(tr::link(
 			"GitHub",
-			"https://github.com/metawka/MawGram")),
-		tr::marked);
-}
-
-rpl::producer<TextWithEntities> Text3() {
-	return tr::lng_exd_about_links(
-		lt_site_link,
-		rpl::single(tr::link(
-			"github.com/mawwki/MawGram",
-			"https://github.com/mawwki/MawGram")),
-		lt_channel_link,
-		rpl::single(tr::link("@MawGram", "https://t.me/MawGram")),
-		lt_chat_link,
-		rpl::single(tr::link("@MawGramChat", "https://t.me/MawGramChat")),
+			"https://github.com/omigros/abudjagram/tree/abudjagram/windows-bootstrap")),
 		tr::marked);
 }
 
@@ -133,7 +120,6 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
 
 	addText(Text1());
 	addText(Text2());
-	addText(Text3());
 
 	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 

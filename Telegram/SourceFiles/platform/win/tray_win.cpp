@@ -27,7 +27,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <qpa/qplatformtheme.h>
 #include <private/qguiapplication_p.h>
 #include <private/qhighdpiscaling_p.h>
-#include "extera/extera_config.h"
 #include <QBuffer>
 
 namespace Platform {
@@ -140,7 +139,6 @@ bool DarkTasbarValueValid/* = false*/;
 		return scaled.emplace(
 			args.size,
 			(smallIcon
-				&& Extera::String(u"app_icon"_q).isEmpty()
 				? TrayLogo()
 				: Window::Logo()
 			).scaledToWidth(args.size, Qt::SmoothTransformation)

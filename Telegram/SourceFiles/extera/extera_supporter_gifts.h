@@ -19,15 +19,6 @@ struct Gift {
 	}
 };
 
-struct Moderation {
-	bool banned = false;
-	int revision = 0;
-	int updatedAt = 0;
-	QString reason;
-	QString notice;
-};
-
-void Start();
 void Refresh(uint64 userId, bool force = false);
 
 [[nodiscard]] Gift ForUser(uint64 userId);
@@ -35,8 +26,6 @@ void Refresh(uint64 userId, bool force = false);
 [[nodiscard]] bool CanIssue(uint64 userId);
 void EnsureArtwork(const QString &tier);
 [[nodiscard]] QImage Artwork(const QString &tier);
-void WatchModeration(uint64 userId);
-[[nodiscard]] Moderation ModerationFor(uint64 userId);
 void SetBanned(
 	uint64 issuerId,
 	uint64 userId,

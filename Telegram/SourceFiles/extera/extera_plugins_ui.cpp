@@ -2549,7 +2549,7 @@ void AddSourcePill(
 	});
 }
 
-void SendGuardReport(
+void CopyGuardReport(
 		not_null<Window::SessionController*> controller,
 		const QString &path,
 		const Exd::PluginGuard::Report &report) {
@@ -2570,63 +2570,8 @@ void SendGuardReport(
 		QString(),
 		Exd::PluginGuard::Summary(report),
 	};
-	const auto message = text.join('\n');
-	const auto session = &controller->session();
-	const auto weak = base::make_weak(controller);
-	const auto send = [=](not_null<PeerData*> peer) {
-		const auto strong = weak.get();
-		if (!strong) {
-			return;
-		}
-		const auto history = session->data().history(peer);
-		auto list = Storage::PrepareMediaList(
-			QStringList{ path },
-			st::sendMediaPreviewSize,
-			session->premium());
-		if (list.error == Ui::PreparedList::Error::None
-			&& !list.files.empty()) {
-			session->api().sendFiles(
-				std::move(list),
-				SendMediaType::File,
-				nullptr,
-				Api::SendAction(history));
-		}
-		auto action = Api::SendAction(history);
-		auto toSend = Api::MessageToSend(action);
-		toSend.textWithTags = TextWithTags{ message };
-		session->api().sendMessage(std::move(toSend));
-		strong->showToast(tr::lng_exd_guard_report_sent(tr::now));
-	};
-	session->api().request(MTPcontacts_ResolveUsername(
-		MTP_flags(0),
-		MTP_string(u"MawGramPlugins"_q),
-		MTP_string()
-	)).done([=](const MTPcontacts_ResolvedPeer &result) {
-		const auto &data = result.data();
-		session->data().processUsers(data.vusers());
-		session->data().processChats(data.vchats());
-		const auto peer = session->data().peerLoaded(peerFromMTP(data.vpeer()));
-		const auto channel = peer ? peer->asChannel() : nullptr;
-		const auto monoforum = channel ? channel->monoforumLink() : nullptr;
-		if (monoforum && monoforum->amMonoforumAdmin()) {
-			if (const auto strong = weak.get()) {
-				QGuiApplication::clipboard()->setText(message);
-				strong->showToast(tr::lng_exd_guard_report_admin(tr::now));
-			}
-		} else if (monoforum && monoforum->isLoaded()) {
-			send(monoforum);
-		} else if (const auto strong = weak.get()) {
-			QGuiApplication::clipboard()->setText(message);
-			strong->showToast(tr::lng_exd_guard_report_copied(tr::now));
-			if (channel) {
-				strong->showPeerHistory(channel);
-			}
-		}
-	}).fail([=] {
-		if (const auto strong = weak.get()) {
-			strong->showToast(tr::lng_exd_guard_report_failed(tr::now));
-		}
-	}).send();
+	QGuiApplication::clipboard()->setText(text.join('\n'));
+	controller->showToast(tr::lng_exd_guard_report_copied(tr::now));
 }
 
 [[nodiscard]] QColor GuardLevelColor(const QString &level) {
@@ -2981,7 +2926,7 @@ void ShowGuardAnalysis(
 
 		if (report.level != u"clean"_q) {
 			box->addLeftButton(tr::lng_exd_guard_report(), [=] {
-				SendGuardReport(controller, path, report);
+				CopyGuardReport(controller, path, report);
 				box->closeBox();
 			});
 		}
@@ -3235,7 +3180,7 @@ void ShowInstallBoxResolved(
 				}
 				if (high || report.level == u"medium"_q) {
 					addReport([=] {
-						SendGuardReport(controller, path, report);
+						CopyGuardReport(controller, path, report);
 						box->closeBox();
 					});
 				}
@@ -6424,7 +6369,7 @@ void ShowPluginsWindow(not_null<Window::SessionController*> controller) {
 				return;
 			}
 			const auto dirPath = QStandardPaths::writableLocation(
-				QStandardPaths::TempLocation) + u"/mawgram_store"_q;
+				QStandardPaths::TempLocation) + u"/abudjagram_store"_q;
 			QDir().mkpath(dirPath);
 			const auto safeName = QFileInfo(item.filename).fileName();
 			const auto target = dirPath

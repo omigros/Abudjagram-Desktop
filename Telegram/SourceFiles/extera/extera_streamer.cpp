@@ -791,7 +791,7 @@ void PaintPreview(QPainter &p, QRect rect) {
 	case UsernameMode::Hidden:
 		break;
 	case UsernameMode::Shown:
-		drawText(y, u"@metawka"_q, true);
+		drawText(y, u"@username"_q, true);
 		y += line;
 		break;
 	}
@@ -850,7 +850,7 @@ void PaintPreview(QPainter &p, QRect rect) {
 				Avatar(),
 				QRect(left, channelTop, photo, photo));
 		},
-		u"@MawGram"_q,
+		u"Abudjagram"_q,
 		tr::lng_extera_streamer_preview_channel(tr::now));
 }
 
@@ -1105,14 +1105,7 @@ QString Name() {
 }
 
 const QImage &Avatar() {
-	static auto result = QImage();
-	static auto key = QString();
-	const auto now = String(u"app_icon"_q)
-		+ (Bool(u"app_icon_square"_q) ? u"/s"_q : u"/c"_q);
-	if (result.isNull() || key != now) {
-		key = now;
-		result = Extera::AppIcon::Current(256);
-	}
+	static const auto result = Extera::AppIcon::Current(256);
 	return result;
 }
 

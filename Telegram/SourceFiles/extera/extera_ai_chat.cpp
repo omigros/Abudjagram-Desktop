@@ -856,7 +856,7 @@ void Request(
 		}
 		const auto sandboxDir = cWorkingDir() + u"tdata/opencode_sandbox"_q;
 		QDir().mkpath(sandboxDir);
-		const auto configFile = sandboxDir + u"/mawgram_config.json"_q;
+		const auto configFile = sandboxDir + u"/abudjagram_config.json"_q;
 		const auto beforeConfig = Maw::Presets::ExportCurrentSafe();
 		{
 			auto f = QFile(configFile);
@@ -879,8 +879,8 @@ void Request(
 				+ validMsgs[i].text);
 		}
 		const auto fullPrompt = RolePrompt()
-			+ u"\n\nSandboxed Abudjagram config file in current directory: mawgram_config.json. "
-			"You may output ```mawconfig and/or ```mawaction blocks (preferred) or edit mawgram_config.json. "
+			+ u"\n\nSandboxed Abudjagram config file in current directory: abudjagram_config.json. "
+			"You may output ```mawconfig and/or ```mawaction blocks (preferred) or edit abudjagram_config.json. "
 			"Do not touch any files outside this directory.\n\n=== Conversation History ===\n"_q
 			+ dialogLines.join(u"\n"_q)
 			+ u"\n\nRespond to the latest User message:"_q;
@@ -929,7 +929,7 @@ void Request(
 				}
 				proc->deleteLater();
 
-				// Check if OpenCode edited sandboxed mawgram_config.json
+				// Check if OpenCode edited sandboxed abudjagram_config.json
 				auto appliedFromFile = 0;
 				auto f = QFile(configFile);
 				if (f.open(QIODevice::ReadOnly)) {

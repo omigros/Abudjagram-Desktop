@@ -20,7 +20,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/stories/info_stories_widget.h"
 #include "settings.h"
 #include <QtCore/QDir>
-#include "extera/exd_update_box.h"
 
 #include "core/deep_links/deep_links_router.h"
 #include "api/api_confirm_phone.h"
@@ -1964,28 +1963,6 @@ bool ShowExteraAiChat(
 	return true;
 }
 
-bool ShowExteraSupport(
-		Window::SessionController *controller,
-		const Match &match,
-		const QVariant &context) {
-	if (!controller) {
-		return false;
-	}
-	::Settings::ShowExteraSupportBox(controller);
-	return true;
-}
-
-bool ShowExdUpdate(
-		Window::SessionController *controller,
-		const Match &match,
-		const QVariant &context) {
-	if (!controller) {
-		return false;
-	}
-	Exd::ShowUpdateBox(controller);
-	return true;
-}
-
 bool ShowExdTestBox(
 		Window::SessionController *controller,
 		const Match &match,
@@ -2320,29 +2297,6 @@ bool ShowExdTestBox(
 	return true;
 }
 
-bool ShowExdBadge(
-		Window::SessionController *controller,
-		const Match &match,
-		const QVariant &context) {
-	if (!controller) {
-		return false;
-	}
-	const auto id = match->captured(1).toULongLong();
-	const auto session = &controller->session();
-	const auto loaded = id
-		? session->data().peerLoaded(peerFromUser(UserId(id)))
-		: nullptr;
-	const auto peer = loaded
-		? not_null<PeerData*>(loaded)
-		: not_null<PeerData*>(session->user());
-	::Settings::ShowExteraBadgeBox(
-		controller,
-		peer,
-		Extera::BadgeCustomText(peer),
-		false);
-	return true;
-}
-
 bool ToggleExdMode(
 		Window::SessionController *controller,
 		const Match &match,
@@ -2418,24 +2372,12 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
 			ShowExteraWelcome
 		},
 		{
-			u"^(donate|support)/?(\\?.*)?$"_q,
-			ShowExteraSupport
-		},
-		{
 			u"^exd_toggle/?\\?mode=(streamer|ghost)(&|$)"_q,
 			ToggleExdMode
 		},
 		{
-			u"^exd_badge/?\\?id=([0-9]+)(&|$)"_q,
-			ShowExdBadge
-		},
-		{
 			u"^exd_test_box/?\\?kind=(install|port|profile|crash|rmb|forward|archive|archiveread|close|self|state|third|menu|esc|plugins|md3|lmb|fuzz|paste|ai|feed|probe)(&x=(\\d+)&y=(\\d+))?(&|$)"_q,
 			ShowExdTestBox
-		},
-		{
-			u"^exd_update/?(\\?.*)?$"_q,
-			ShowExdUpdate
 		},
 		{
 			u"^chat/?\\?id=(-?[0-9]+)(&|$)"_q,

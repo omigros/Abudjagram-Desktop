@@ -209,11 +209,11 @@ private:
 	if (QFile::exists(appData + u"extera/extera_host.py"_q)) {
 		return appData;
 	}
-	const auto localShare = QDir::homePath() + u"/.local/share/MawGram/python/"_q;
+	const auto localShare = QDir::homePath() + u"/.local/share/Abudjagram/python/"_q;
 	if (QFile::exists(localShare + u"extera/extera_host.py"_q)) {
 		return localShare;
 	}
-	const auto systemShare = u"/usr/share/MawGram/python/"_q;
+	const auto systemShare = u"/usr/share/Abudjagram/python/"_q;
 	if (QFile::exists(systemShare + u"extera/extera_host.py"_q)) {
 		return systemShare;
 	}
@@ -2041,7 +2041,7 @@ PyObject *NativeSendRawRequest(PyObject *self, PyObject *args) {
 		crl::on_main([=] {
 			Call(u"request_callback"_q, QJsonObject{
 				{ u"id"_q, callback },
-				{ u"error"_q, u"REQUEST_BLOCKED_BY_MAWGRAM"_q },
+				{ u"error"_q, u"REQUEST_BLOCKED_BY_ABUDJAGRAM"_q },
 				{ u"code"_q, 403 },
 			});
 		});
@@ -3288,13 +3288,13 @@ namespace {
 }
 
 [[nodiscard]] QImage BuildAvatarFromSpec(const QString &spec) {
-	if (spec.startsWith(u"mawgram_hue:"_q)) {
-		const auto parts = spec.mid(12).split(':');
+	if (spec.startsWith(u"abudjagram_hue:"_q) || spec.startsWith(u"mawgram_hue:"_q)) {
+		const auto parts = spec.mid(spec.indexOf(':') + 1).split(':');
 		const auto hue = parts.isEmpty() ? 0.f : parts[0].toFloat();
 		const auto sat = (parts.size() > 1) ? parts[1].toFloat() : 0.72f;
 		return RenderTintedMawgramAvatar(hue, sat);
-	} else if (spec.startsWith(u"mawgram_color:"_q)) {
-		const auto color = QColor(spec.mid(14).trimmed());
+	} else if (spec.startsWith(u"abudjagram_color:"_q) || spec.startsWith(u"mawgram_color:"_q)) {
+		const auto color = QColor(spec.mid(spec.indexOf(':') + 1).trimmed());
 		if (color.isValid()) {
 			const auto hue = std::max(0.f, float(color.hslHueF()) * 360.f);
 			const auto sat = std::clamp(float(color.hslSaturationF()), 0.55f, 0.95f);

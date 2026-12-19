@@ -44,8 +44,8 @@ IDI_ICON1               ICON                    "..\\art\\abudjagram.ico"
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 7,4,4,1
- PRODUCTVERSION 7,4,4,1
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -62,10 +62,10 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Abudjagram contributors"
             VALUE "FileDescription", "Abudjagram"
-            VALUE "FileVersion", "7.4.4.1"
+            VALUE "FileVersion", "0.1 Beta"
             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
             VALUE "ProductName", "Abudjagram"
-            VALUE "ProductVersion", "7.4.4.1"
+            VALUE "ProductVersion", "0.1 Beta"
         END
     END
     BLOCK "VarFileInfo"

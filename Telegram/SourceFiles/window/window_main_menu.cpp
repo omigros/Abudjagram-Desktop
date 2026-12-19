@@ -15,7 +15,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history.h"
 
 #include "extera/extera_ai_chat.h"
-#include "extera/extera_changelog.h"
 #include "extera/extera_config.h"
 #include "extera/extera_feed.h"
 #include "extera/extera_navigation.h"
@@ -450,7 +449,7 @@ MainMenu::MainMenu(
 
 	_telegram->setMarkedText(tr::link(
 		AppName.utf16(),
-		u"https://github.com/mawwki/MawGram"_q));
+		u"https://github.com/omigros/abudjagram/tree/abudjagram/windows-bootstrap"_q));
 	_telegram->setLinksTrusted();
 	// The canary version is too long for the "Version {version}" form.
 	_version->setMarkedText(
@@ -469,7 +468,7 @@ MainMenu::MainMenu(
 	_version->setLink(
 		1,
 		std::make_shared<LambdaClickHandler>([=] {
-			Extera::Changelog::Show(controller);
+			controller->show(Box(AboutBox));
 		}));
 	_version->setLink(
 		2,

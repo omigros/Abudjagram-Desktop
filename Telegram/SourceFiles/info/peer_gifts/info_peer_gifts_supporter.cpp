@@ -234,7 +234,7 @@ void SupporterGiftCard::paintEvent(QPaintEvent *e) {
 	p.setFont(font);
 	p.setPen(QColor(255, 255, 255, 205));
 	const auto note = _gift.message.isEmpty()
-		? u"Котик Комару • подарок от команды MawGram"_q
+		? u"Котик Комару • подарок от команды Abudjagram"_q
 		: _gift.message;
 	const auto elidedNote = QFontMetricsF(font).elidedText(
 		note, Qt::ElideRight, std::max(10., r.right() - 18. - textLeft));

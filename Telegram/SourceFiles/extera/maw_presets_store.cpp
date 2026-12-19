@@ -43,8 +43,6 @@ namespace Maw::Presets {
 namespace {
 
 constexpr auto kMaxPresetBytes = 128 * 1024;
-const auto kCatalogUrl = QString::fromLatin1(
-	"https://raw.githubusercontent.com/mawwki/MawGram/main/presets/catalog.json");
 
 enum class ValueKind {
 	Bool,
@@ -251,10 +249,6 @@ struct KeyRule {
 	return cWorkingDir() + u"tdata/maw_preset_backup.json"_q;
 }
 
-[[nodiscard]] QString CatalogCachePath() {
-	return cWorkingDir() + u"tdata/maw_presets_catalog.json"_q;
-}
-
 void RepaintAllWindows() {
 	for (const auto widget : QApplication::topLevelWidgets()) {
 		if (widget && widget->isVisible()) {
@@ -284,7 +278,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_glass_default"_q,
 			.name = Tr(u"Abudjagram Glass + MD3E (Фирменный)"_q, u"Abudjagram Glass + MD3E (Signature)"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"Built-in"_q,
 			.description = Tr(
 				u"Сбалансированное стекло, динамическая палитра MD3 Expressive, плавные анимации и котики."_q,
 				u"Balanced glassmorphism, dynamic MD3 Expressive palette, smooth animations and cats."_q),
@@ -310,7 +304,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_md3e_violet"_q,
 			.name = Tr(u"Чистый MD3 Expressive • Лаванда"_q, u"Pure MD3 Expressive • Lavender"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"Built-in"_q,
 			.description = Tr(
 				u"Современный Material 3 Expressive без размытия стекла: тональные поверхности, мягкий фиолетовый акцент и максимальная чёткость."_q,
 				u"Clean Material 3 Expressive without glass blur: tonal surfaces, soft violet accent and crisp readability."_q),
@@ -334,7 +328,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_minimal_lite"_q,
 			.name = Tr(u"Минимализм & Lite"_q, u"Minimalist & Lite"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"Built-in"_q,
 			.description = Tr(
 				u"Убирает всё лишнее: сторис, кошелёк, звёзды, подарки, премиум-баннеры и котиков. Только чаты и скорость."_q,
 				u"Hides clutter: stories, wallet, stars, gifts, premium banners and cats. Pure messaging focus."_q),
@@ -362,7 +356,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_privacy_ghost"_q,
 			.name = Tr(u"Приватность & Призрак"_q, u"Privacy & Ghost"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"Built-in"_q,
 			.description = Tr(
 				u"Скрывает номер телефона, включает сохранение удалённых и истории правок, защиту от вставки и подсказки ссылок."_q,
 				u"Hides phone number, keeps deleted messages & edit history, enables paste guard and link hints."_q),
@@ -384,7 +378,7 @@ struct PresetEntry {
 		{
 			.id = u"maw_240fps_perf"_q,
 			.name = Tr(u"Киберспорт • 240 FPS"_q, u"Performance • 240 FPS"_q),
-			.author = u"MawGram Team"_q,
+			.author = u"Built-in"_q,
 			.description = Tr(
 				u"Максимум плавности на высокогерцовых мониторах: 240 FPS, быстрая прокрутка, без тяжёлого размытия и лишних задержек."_q,
 				u"Maximum smoothness for high-refresh monitors: 240 FPS, fast scrolling, low blur overhead."_q),
@@ -408,56 +402,6 @@ struct PresetEntry {
 			},
 		},
 	};
-}
-
-[[nodiscard]] std::vector<PresetEntry> ParseCatalogJson(const QByteArray &data) {
-	auto result = std::vector<PresetEntry>();
-	const auto doc = QJsonDocument::fromJson(data);
-	if (!doc.isObject()) {
-		return result;
-	}
-	const auto arr = doc.object().value(u"presets"_q).toArray();
-	for (const auto &v : arr) {
-		if (!v.isObject()) {
-			continue;
-		}
-		const auto obj = v.toObject();
-		const auto settings = obj.value(u"settings"_q).toObject();
-		const auto sanitized = Sanitize(settings);
-		if (sanitized.safe.isEmpty()) {
-			continue;
-		}
-		auto entry = PresetEntry();
-		entry.id = obj.value(u"id"_q).toString().left(48);
-		entry.name = obj.value(u"name"_q).toString().trimmed().left(64);
-		entry.author = obj.value(u"author"_q).toString().trimmed().left(48);
-		entry.description = obj.value(u"description"_q).toString().trimmed().left(220);
-		entry.official = obj.value(u"official"_q).toBool(false);
-		entry.settings = sanitized.safe;
-		if (entry.name.isEmpty()) {
-			continue;
-		}
-		const auto accent = sanitized.safe.value(u"maw_accent_color"_q).toString();
-		entry.accentHex = !accent.isEmpty()
-			? accent
-			: obj.value(u"accent"_q).toString(u"#A6979C"_q);
-		for (const auto &tag : obj.value(u"tags"_q).toArray()) {
-			const auto s = tag.toString().trimmed().left(20);
-			if (!s.isEmpty() && entry.tags.size() < 4) {
-				entry.tags.push_back(s);
-			}
-		}
-		result.push_back(std::move(entry));
-	}
-	return result;
-}
-
-[[nodiscard]] std::vector<PresetEntry> LoadCachedCommunityPresets() {
-	auto file = QFile(CatalogCachePath());
-	if (!file.open(QIODevice::ReadOnly)) {
-		return {};
-	}
-	return ParseCatalogJson(file.read(kMaxPresetBytes * 4));
 }
 
 void ShowPresetPreviewBox(
@@ -1159,7 +1103,7 @@ void ShowExportPresetBox(not_null<Window::SessionController*> controller) {
 				const auto author = authorField->getLastText().trimmed().left(48);
 				const auto desc = descField->getLastText().trimmed().left(220);
 				const auto payload = QJsonObject{
-					{ u"format"_q, u"mawgram-preset-v1"_q },
+					{ u"format"_q, u"abudjagram-preset-v1"_q },
 					{ u"name"_q, name },
 					{ u"author"_q, author },
 					{ u"description"_q, desc },
@@ -1366,50 +1310,8 @@ void ShowStore(not_null<Window::SessionController*> controller) {
 			applyFilter();
 		}, searchField->lifetime());
 
-		const auto setCatalog = [=](const std::vector<PresetEntry> &community) {
-			state->all = BuiltinPresets();
-			for (const auto &entry : community) {
-				auto duplicate = false;
-				for (const auto &existing : state->all) {
-					if (!entry.id.isEmpty() && existing.id == entry.id) {
-						duplicate = true;
-						break;
-					}
-				}
-				if (!duplicate) {
-					state->all.push_back(entry);
-				}
-			}
-			applyFilter();
-		};
-
-		setCatalog(LoadCachedCommunityPresets());
-
-		const auto guard = QPointer<Ui::GenericBox>(box.get());
-		auto req = QNetworkRequest(QUrl(kCatalogUrl));
-		req.setTransferTimeout(10000);
-		req.setRawHeader("User-Agent", "MawGram/0.6.8");
-		const auto reply = Extera::SharedNetworkManager()->get(req);
-		QObject::connect(reply, &QNetworkReply::finished, [=] {
-			reply->deleteLater();
-			if (!guard) {
-				return;
-			}
-			if (reply->error() != QNetworkReply::NoError) {
-				return;
-			}
-			const auto bytes = reply->read(kMaxPresetBytes * 4);
-			const auto parsed = ParseCatalogJson(bytes);
-			if (!parsed.empty()) {
-				QDir().mkpath(QFileInfo(CatalogCachePath()).absolutePath());
-				QSaveFile cache(CatalogCachePath());
-				if (cache.open(QIODevice::WriteOnly)) {
-					cache.write(bytes);
-					cache.commit();
-				}
-				setCatalog(parsed);
-			}
-		});
+		state->all = BuiltinPresets();
+		applyFilter();
 
 		box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 	}));

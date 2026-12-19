@@ -11,7 +11,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/popup_menu.h"
 #include "styles/style_menu_icons.h"
 #include "extera/extera_update.h"
-#include "extera/exd_update_box.h"
 #include "extera/maw_glass.h"
 
 #include "extera/extera_config.h"
@@ -515,33 +514,6 @@ Widget::Widget(
 		this,
 		[=] { searchCursorMoved(); },
 		Qt::QueuedConnection); // So getLastText() works already.
-
-	Extera::Update::AvailableValue(
-	) | rpl::on_next([=](bool available) {
-		if (_layout == Layout::Child) {
-			return;
-		}
-		if (available && !_updateTelegram) {
-			_updateTelegram.create(
-				this,
-				tr::lng_extera_update(tr::now),
-				st::dialogsUpdateButton,
-				st::dialogsInstallUpdate,
-				st::dialogsInstallUpdateOver,
-				true);
-			_updateTelegram->show();
-			_updateTelegram->setClickedCallback([=] {
-				Exd::ShowUpdateBox(controller);
-			});
-			if (_connecting) {
-				_connecting->raise();
-			}
-			updateControlsGeometry();
-		} else if (!available && _updateTelegram) {
-			_updateTelegram.destroy();
-			updateControlsGeometry();
-		}
-	}, lifetime());
 
 	if (!Core::UpdaterDisabled()) {
 		Core::UpdateChecker checker;

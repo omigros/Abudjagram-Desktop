@@ -535,8 +535,6 @@ void RegisterSettingsHandlers(Router &router) {
 		{ u"/other"_q, ::Settings::ExteraOtherId() },
 		{ u"/privacy"_q, ::Settings::ExteraPrivacyId() },
 		{ u"/network"_q, ::Settings::ExteraNetworkId() },
-		{ u"/updates"_q, ::Settings::ExteraUpdatesId() },
-		{ u"/support"_q, ::Settings::ExteraSupportId() },
 	};
 	for (const auto &prefix : { u"exd"_q, u"extera"_q }) {
 		for (const auto &[suffix, id] : exdSections) {

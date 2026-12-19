@@ -1792,7 +1792,7 @@ public:
 			req.setAttribute(
 				QNetworkRequest::RedirectPolicyAttribute,
 				QNetworkRequest::NoLessSafeRedirectPolicy);
-			req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 MawGram"_q);
+			req.setHeader(QNetworkRequest::UserAgentHeader, u"Mozilla/5.0 Abudjagram"_q);
 
 			const auto reply = Extera::SharedNetworkManager()->get(req);
 			_activeReply = reply;
