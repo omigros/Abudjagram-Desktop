@@ -22,9 +22,9 @@
 
 </div>
 
-**0.1 Beta** is available in the [Releases](https://github.com/omigros/Abudjagram-Desktop/releases/tag/v0.1-beta) section of this private repository. This preliminary build is intended for personal offline testing.
+**0.1 Beta** is available in the [Releases](https://github.com/omigros/Abudjagram-Desktop/releases/tag/v0.1-beta) section. This preliminary build is intended for offline testing.
 
-Download the Windows x64 archive and extract it to a separate folder. Keep the bundled DLLs next to the executable.
+Download the portable Windows x64 EXE. On first opening it extracts the client and required DLLs into a separate folder alongside itself. A ZIP is also available for manual extraction.
 
 <a id="build"></a>
 
